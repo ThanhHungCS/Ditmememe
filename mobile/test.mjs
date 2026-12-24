@@ -16,7 +16,7 @@ ws.onmessage=e=>{let p=JSON.parse(e.data);if(p.id)requests.get(p.id)(p.result)};
 const call=(method,params={})=>new Promise(r=>{requests.set(++seq,r);ws.send(JSON.stringify({id:seq,method,params}))});
 async function run(expression){const v=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true});if(v.exceptionDetails)throw Error(v.exceptionDetails.exception.description);return v.result.value}
 const check=async expr=>{if(!await run(expr))throw Error(expr);console.log('OK',expr.slice(-70))};
-const size=width=>call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
+const size=width=>call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<800});
 const shot=async name=>{await wait(250);fs.writeFileSync(join(dir,name+'.png'),Buffer.from((await call('Page.captureScreenshot')).data,'base64'))};
 await size(390);await call('Page.navigate',{url:new URL('../index.html',import.meta.url).href});await wait(650);
 const memeCount=fs.readdirSync(new URL('../../Meme/',import.meta.url)).filter(n=>/\.(jpe?g|webp)$/i.test(n)).length;
@@ -31,15 +31,13 @@ await check(`$('.save').classList.contains('on')`);
 await check(`$('.open').click();current===areas[0].items[0] && $('.detail img').src===current.src`);
 await run('go(1)');
 for(let i=0;i<140&&await run('loading');i++)await wait(100);
-await check('areas[1].items.length===99 && document.querySelectorAll(".source option").length===6');
-await check(`[...$('.source select').options].every(o=>{const m=$('.source select');m.value=o.value;m.onchange();return document.querySelectorAll('.text').length===areas[1].items.filter(x=>o.index===0||x.cat===o.value).length})`);
-await run(`$('.source select').selectedIndex=0;$('.source select').onchange()`);
+await check('document.querySelectorAll(".text").length===99 && !document.querySelector("select,.filters")');
 await shot('text-demo');
 await check(`for(let i=0;i<11;i++)document.querySelectorAll('.save')[i].click();saved.size===11`);
 await run(`Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>window.copied=v}});$('.copy').click()`);
 await check(`window.copied===areas[1].items[0].body && $('#toast').textContent==='Đã sao chép'`);
 await check(`notify('');$('[data-do=only]').click();location.hash==='#saved'&&document.querySelectorAll('.saved-tabs button').length===2&&document.querySelectorAll('.card').length===1`);
-await check(`$('.saved-tabs button:last-child').click();document.querySelectorAll('.card').length===10`);
+await check(`$('.saved-tabs button:last-child').click();!$('select,.filters')&&document.querySelectorAll('.card').length===10`);
 await shot('saved-demo');
 await check(`go(0);$('[data-do=only]').click();location.hash==='#saved'&&a===1`);
 await check(`$('.saved-tabs button').click();$('.save').click();!!$('.empty')`);
@@ -48,5 +46,23 @@ await check(`$('.save').click();$('[data-do=only]').click();document.querySelect
 await check(`$('.open').click();$('a').hostname==='shopee.vn'`);
 await size(320);
 await check(`all.every(item=>{go(item.id);return document.documentElement.scrollWidth<=320})`);
+await run('states[2].only=false;go(0)');
+for(const [width,columns] of [[320,2],[620,3],[768,3],[800,3],[1024,4],[1440,5],[390,2]]){
+ await size(width);
+ await wait(150);
+ await check(`getComputedStyle($('#list')).gridTemplateColumns.split(' ').length===${columns}`);
+ await check(`[...document.querySelectorAll('#list .card')].every((el,i,els)=>{
+   const r=el.getBoundingClientRect();
+   return els.slice(0,i).every(prev=>{const p=prev.getBoundingClientRect();return p.right<=r.left||r.right<=p.left||p.bottom<=r.top})
+ })`);
+ if(width===1440||width===390)await shot('layout-'+width);
+ await check(`[0,1,2,'saved',areas[0].items[1].id,areas[1].items[0].id,areas[2].items[0].id,0].every(route=>{
+   go(route);
+   const bar=$('nav'),header=$('header');
+   if(bar&&${width}>=800 && (bar.getBoundingClientRect().left<header.firstElementChild.getBoundingClientRect().right || bar.getBoundingClientRect().right>header.lastElementChild.getBoundingClientRect().left))return false;
+   return document.documentElement.scrollWidth<=${width};
+ })`);
+}
+console.log(dir);
 await call('Browser.close');ws.close();
 }finally{proc.kill()}

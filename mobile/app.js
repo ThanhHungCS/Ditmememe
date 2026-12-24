@@ -33,12 +33,6 @@ function parseTemplates(raw){
  if(!items.length)throw Error('Empty source');
  return items;
 }
-function groupMenu(){
- const menu=$('.source select');
- for(const cat of new Set(areas[1].items.map(x=>x.cat)))menu.add(new Option(cat,cat));
- menu.value=s.category;
- menu.onchange=()=>{s.category=menu.value;results()};
-}
 async function loadTemplates(){
  loading=true;loadError=false;results();
  let items;
@@ -55,7 +49,7 @@ async function loadTemplates(){
  if(items){areas[1].items=items;all.push(...items)}
  if(a!==1)return;
  if(location.hash.startsWith('#v-'))render();
- else{groupMenu();results()}
+ else results();
 }
 let saved=new Set(),timer;
 try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
@@ -124,7 +118,7 @@ function results(){
  if(s.order==='az')items.sort((x,y)=>x.title.localeCompare(y.title,'vi'));
  if(s.order==='new')items.reverse();
  $('#list').innerHTML=items.length?items.map(card).join(''):'<div class="empty"><h2>'+(s.only&&!areas[a].items.some(x=>saved.has(x.id))?'Chưa có mục nào':'Không tìm thấy kết quả')+'</h2>'+btn('reset','','Xem tất cả','copy')+'</div>';
- $('#list').className=items.length&&a!==1?'grid':'';
+ $('#list').className=items.length?(a===1?'templates':'grid'):'';
  packCards();
 }
 function listing(){
@@ -135,20 +129,19 @@ function listing(){
  '<header><h1>'+area.name+'</h1>'+btn('only','',icon(a===2?'heart':'save')+fav(),s.only?'on':'','aria-pressed="'+s.only+'"')+'</header>';
  app.innerHTML=heading+
  '<label class="search">'+icon('search')+'<input type="search" aria-label="'+area.placeholder+'" placeholder="'+area.placeholder+'"></label>'+
- (a===1?'<div class="source"><select aria-label="Nhóm văn mẫu"><option>Tất cả</option></select></div>':'')+'<div class="filters">'+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',escapeText(k),escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>'+
+ (a===1?'':'<div class="filters">'+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',escapeText(k),escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>')+
  '<main id="list"></main>';
  $('input').value=s.query;$('input').oninput=e=>{s.query=e.target.value;results()};
- if(a===1)groupMenu();
- results();$('.filters .on').scrollIntoView({block:'nearest',inline:'nearest'});
+ results();$('.filters .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function details(x){
  const shop=a===2,text=a===1;
  app.innerHTML='<header>'+btn('back','',icon('back')+areas[a].name)+saveBtn(x,true)+'</header><main class="detail">'+
- (text?'':photo(x))+'<small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
+ '<div class="feature '+(text?'reading':'visual')+'">'+(text?'':photo(x))+'<div class="info"><small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
  (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p>'+escapeText(x.body)+'</p>')+
  (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer" href="https://shopee.vn/search?keyword='+encodeURIComponent(x.title)+'">Mua ngay</a></div><small>Sản phẩm minh họa. Liên kết mở kết quả tìm kiếm trên Shopee.</small>':
  '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+x.use+'</p>'))+
- '<h2>Có thể bạn thích</h2><div class="'+(text?'':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,2).map(card).join('')+'</div></main>';
+ '</div></div><h2>Có thể bạn thích</h2><div class="'+(text?'templates':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,text?2:5).map(card).join('')+'</div></main>';
  packCards();
 }
 history.scrollRestoration='manual';

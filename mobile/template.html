@@ -21,13 +21,63 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:3;border-top:1px solid var(--
 .grid .picture{border-radius:17px;margin-bottom:7px}
 .grid h3{padding:0 4px;font-size:14px}
 img.picture{aspect-ratio:auto;height:auto}
-.source{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:var(--gray);font-size:13px}
-.source select{min-width:0;max-width:100%;font-weight:600;color:var(--blue);text-overflow:ellipsis}
 .text,.detail{overflow-wrap:anywhere}
 .text p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .text .row button{flex:none}
 .text .row small{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 blockquote{white-space:pre-wrap;font-size:16px}
+/* Use available width, including when a desktop window is resized. */
+body{background:#fff}
+#app,nav{max-width:1360px}
+#app{position:relative}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:620px){
+ #app{padding-inline:clamp(22px,4vw,56px)}
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}
+ .grid h3{font-size:15px}
+ .templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .templates .text{margin:0;display:flex;flex-direction:column;justify-content:space-between}
+ .text .row{gap:5px}
+ .text .copy{padding-inline:9px}
+ .reading{max-width:740px;margin:auto}
+ .saved-tabs{max-width:440px;margin:0 auto 20px}
+}
+@media(min-width:800px){
+ #app{padding-bottom:48px}
+ header{height:80px;border-bottom:1px solid var(--line);margin-bottom:24px}
+ header h1{font-size:28px}
+ header button{font-size:15px}
+ nav{position:absolute;bottom:auto;top:0;width:max-content;height:80px;padding:0;border:0;background:transparent;gap:24px}
+ nav button{flex:auto;flex-direction:row;gap:8px;height:100%;font-size:16px;border-bottom:3px solid transparent;padding:3px 5px 0}
+ nav button.on{border-color:var(--blue)}
+ nav svg{width:21px;height:21px}
+ .search{max-width:660px;margin:auto;height:48px}
+ #list{margin-top:26px}
+ #toast{bottom:32px}
+ .visual{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:4vw;max-width:1080px;margin:36px auto}
+ .visual .picture{margin:0;max-height:72vh;object-fit:contain}
+ .visual span.picture{max-height:none;max-width:460px;justify-self:center}
+ .info h1{font-size:30px;line-height:1.2}
+ .info p,blockquote{font-size:17px}
+ .detail>h2{padding-top:24px;border-top:1px solid var(--line);margin-bottom:18px}
+ .detail .templates{max-width:1040px;margin:auto}
+ .text{padding:20px}
+ .text h3{font-size:18px}
+}
+@media(min-width:920px){
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1060px){
+ #list.templates{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1200px){
+ .grid{grid-template-columns:repeat(5,minmax(0,1fr));column-gap:20px}
+}
+@media(hover:hover){
+ .open:hover h3,nav button:hover,header button:hover{color:var(--blue)}
+ .text:hover{border-color:#b9cdec}
+ .grid .open:hover .picture{filter:brightness(.95)}
+}
 </style>
 <div id="app"></div><div id="toast" role="status"></div><dialog><h2>Sao chép thủ công</h2><textarea readonly></textarea><button class="copy" onclick="this.parentNode.close()">Đóng</button></dialog>
 <script>/*DATA*/</script><script>/*APP*/</script></html>
