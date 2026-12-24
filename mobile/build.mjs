@@ -6,5 +6,5 @@ const memes={};
 for(const name of fs.readdirSync('../../Meme')){
  if(/\.(jpe?g|webp)$/i.test(name))memes[name]=embed('../../Meme/'+name,/\.webp$/i.test(name)?'webp':'jpeg');
 }
-const images={memes,shop:embed('affiliate.png','png')};
+const images={memes,shop:embed('affiliate.png','png'),keyboard:embed('keyboard.png','png')};
 fs.writeFileSync('../index.html',read('template.html').replace('/*DATA*/',()=>read('data.js')+'\nconst images='+JSON.stringify(images)+';').replace('/*APP*/',()=>read('app.js')));

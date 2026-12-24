@@ -43,7 +43,9 @@ await check(`go(0);$('[data-do=only]').click();location.hash==='#saved'&&a===1`)
 await check(`$('.saved-tabs button').click();$('.save').click();!!$('.empty')`);
 await run("notify('');go(2)");await shot('shop-demo');
 await check(`$('.save').click();$('[data-do=only]').click();document.querySelectorAll('.card').length===1`);
-await check(`$('.open').click();$('a').hostname==='shopee.vn'`);
+await check(`$('.open').click();$('.detail h1').textContent==='bàn phím cơ' && $('a').href==='https://s.shopee.vn/7fcPjKjkee'`);
+await check(`$('.detail img').decode().then(()=>$('.detail img').naturalWidth>0)`);
+await check(`go('2-0');$('a').hostname==='shopee.vn'`);
 await size(320);
 await check(`all.every(item=>{go(item.id);return document.documentElement.scrollWidth<=320})`);
 await run('states[2].only=false;go(0)');

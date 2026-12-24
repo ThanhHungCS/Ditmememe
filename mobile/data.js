@@ -36,3 +36,9 @@ const areas = [
  ]}
 ];
 areas.forEach((area,a)=>area.items=area.rows.map(([title,cat,body,use,filename],i)=>({a,i,filename,id:filename?'m-'+encodeURIComponent(filename):a+'-'+i,title,cat,body,use})));
+areas[2].items.unshift({
+ a:2,id:'keyboard-rainbow',title:'bàn phím cơ',cat:'Máy tính',
+ body:'Bàn phím cơ với đèn LED Rainbow cho góc chơi game. Thiết kế gọn giúp bạn có thêm chỗ di chuột mà vẫn giữ cụm phím mũi tên riêng.',
+ use:'13 chế độ ánh sáng để thay đổi hiệu ứng đèn|Hai màu bàn phím để chọn là đen và trắng|Có hàng phím F1–F12, không có cụm phím số bên phải',
+ image:'keyboard',url:'https://s.shopee.vn/7fcPjKjkee'
+});

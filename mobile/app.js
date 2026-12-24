@@ -72,8 +72,11 @@ for(const item of areas[0].items){
  item.blob=asset(images.memes[item.filename]);
  item.src=URL.createObjectURL(item.blob);
 }
+for(const item of areas[2].items){
+ if(item.image)item.src=URL.createObjectURL(asset(images[item.image]));
+}
 function photo(x,preview=false){
- if(x.a===0)return '<img class="picture" src="'+x.src+'" alt="'+escapeText(x.title)+'">';
+ if(x.src)return '<img class="picture" src="'+x.src+'" alt="'+escapeText(x.title)+'">';
  const i=x.i,col=i%2,row=Math.floor(i/2);
  // Product photo bounds in the 1774 × 887 design sheet, excluding labels.
  const ratio=preview?[1.29,.94,.91,1.28,1.19,.97][i]:1;
@@ -139,7 +142,7 @@ function details(x){
  app.innerHTML='<header>'+btn('back','',icon('back')+areas[a].name)+saveBtn(x,true)+'</header><main class="detail">'+
  '<div class="feature '+(text?'reading':'visual')+'">'+(text?'':photo(x))+'<div class="info"><small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
  (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p>'+escapeText(x.body)+'</p>')+
- (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer" href="https://shopee.vn/search?keyword='+encodeURIComponent(x.title)+'">Mua ngay</a></div><small>Sản phẩm minh họa. Liên kết mở kết quả tìm kiếm trên Shopee.</small>':
+ (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url||'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div><small>'+(x.url?'Ditmememe có thể nhận hoa hồng khi bạn mua trên Shopee.':'Sản phẩm minh họa. Liên kết mở kết quả tìm kiếm trên Shopee.')+'</small>':
  '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+x.use+'</p>'))+
  '</div></div><h2>Có thể bạn thích</h2><div class="'+(text?'templates':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,text?2:5).map(card).join('')+'</div></main>';
  packCards();
