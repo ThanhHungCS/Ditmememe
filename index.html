@@ -22,7 +22,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:3;border-top:1px solid var(--
 .grid h3{padding:0 4px;font-size:14px}
 img.picture{aspect-ratio:auto;height:auto}
 .source{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:var(--gray);font-size:13px}
-.source select{min-width:0;max-width:58%;font-weight:600;color:var(--blue);text-overflow:ellipsis}
+.source select{min-width:0;max-width:100%;font-weight:600;color:var(--blue);text-overflow:ellipsis}
 .text,.detail{overflow-wrap:anywhere}
 .text p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .text .row button{flex:none}
@@ -200,7 +200,7 @@ function listing(){
  '<header><h1>'+area.name+'</h1>'+btn('only','',icon(a===2?'heart':'save')+fav(),s.only?'on':'','aria-pressed="'+s.only+'"')+'</header>';
  app.innerHTML=heading+
  '<label class="search">'+icon('search')+'<input type="search" aria-label="'+area.placeholder+'" placeholder="'+area.placeholder+'"></label>'+
- (a===1?'<div class="source"><select aria-label="Nhóm văn mẫu"><option>Tất cả</option></select><a href="https://ditmewibu.com/" target="_blank" rel="noopener noreferrer">ditmewibu.com ↗</a></div>':'')+'<div class="filters">'+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',escapeText(k),escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>'+
+ (a===1?'<div class="source"><select aria-label="Nhóm văn mẫu"><option>Tất cả</option></select></div>':'')+'<div class="filters">'+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',escapeText(k),escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>'+
  '<main id="list"></main>';
  $('input').value=s.query;$('input').oninput=e=>{s.query=e.target.value;results()};
  if(a===1)groupMenu();
@@ -212,7 +212,7 @@ function details(x){
  (text?'':photo(x))+'<small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
  (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p>'+escapeText(x.body)+'</p>')+
  (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer" href="https://shopee.vn/search?keyword='+encodeURIComponent(x.title)+'">Mua ngay</a></div><small>Sản phẩm minh họa. Liên kết mở kết quả tìm kiếm trên Shopee.</small>':
- '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'<a class="link" href="https://ditmewibu.com/" target="_blank" rel="noopener noreferrer">Nguồn · ditmewibu.com ↗</a>':'<h2>Tình huống sử dụng</h2><p>'+x.use+'</p>'))+
+ '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+x.use+'</p>'))+
  '<h2>Có thể bạn thích</h2><div class="'+(text?'':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,2).map(card).join('')+'</div></main>';
  packCards();
 }

@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ditmememe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#161921;font:15px/1.5 Arial,sans-serif;--blue:#1161ed;--gray:#667080;--line:#e9ebef}
+#app,nav,#bar{max-width:490px;margin:auto;background:white}#app{min-height:100dvh;padding:0 17px calc(112px + env(safe-area-inset-bottom))}
+button,input,select,a{font:inherit;color:inherit;border:none;background:none;text-decoration:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}button:active,a:active{opacity:.65}button,a,header,.row,nav,summary{display:flex;align-items:center;justify-content:center;gap:7px}svg{width:21px;height:21px;flex:none}header{justify-content:space-between;padding-top:env(safe-area-inset-top);height:calc(66px + env(safe-area-inset-top));background:white}header h1{font-size:24px;letter-spacing:-1px}header button{height:42px;padding:0 5px;font-size:14px;font-weight:600}header h1+button{margin-left:auto}.on,nav .on,.link{color:var(--blue)}.on svg{fill:#e4efff}.heart.on{color:#e84360}.heart.on svg{fill:currentColor}
+.search{display:flex;align-items:center;background:#f3f5f8;padding:0 13px;height:46px;border-radius:12px;color:var(--gray);gap:10px}.search:focus-within{box-shadow:0 0 0 1px var(--blue)}input{width:100%;min-width:0;outline:none;font-size:16px;color:#141821;cursor:text}
+.filters{display:flex;overflow:auto;scrollbar-width:none;gap:8px;margin:15px -17px 0;padding:0 17px}.filters button{background:#f3f5f8;white-space:nowrap;padding:8px 15px;border-radius:20px;font-size:14px}.filters .on,.primary{background:var(--blue);color:white}
+.row{justify-content:space-between;margin:20px 0 13px}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.7px}h2{font-size:19px;letter-spacing:-.45px}h3{font-size:16px;line-height:1.35}small,select,.muted{color:var(--gray);font-size:13px}select{max-width:120px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 12px}.card{position:relative;min-width:0}.open{width:100%;text-align:left;display:block}.picture{width:100%;aspect-ratio:1;background-repeat:no-repeat;background-color:#f5f6f8;border-radius:13px;display:block;margin-bottom:9px}.card .save{position:absolute;top:8px;right:8px;background:#fffffff5;border-radius:50%;width:36px;height:36px;box-shadow:0 1px 6px #0001}.save svg{width:19px}.card h3{font-size:15px}
+.text{border:1px solid var(--line);padding:16px;border-radius:14px}.text+.text{margin-top:12px}.text p{margin:9px 0;color:#414959}.text .row{margin:12px 0 0}.text .save{position:static;box-shadow:none}.copy{background:#edf4ff;color:var(--blue);padding:8px 12px;border-radius:9px;font-weight:600;font-size:14px}.copy svg{width:17px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:3;border-top:1px solid var(--line);padding:8px 0 calc(9px + env(safe-area-inset-bottom));color:#606977}nav button{flex:1;flex-direction:column;gap:4px;font-size:13px;font-weight:600;height:54px}nav svg{width:24px;height:24px}
+.actions{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}.actions>*{min-height:46px;border-radius:10px;padding:0 12px;background:#f3f5f8;font-weight:600;font-size:14px;flex:1;white-space:nowrap}.actions .primary{background:var(--blue);flex:2}.detail h1{margin:13px 0 7px}.detail p{color:#464e5b;line-height:1.65}.detail h2{margin:23px 0 10px}blockquote{margin:16px 0;background:#f4f6fa;padding:20px;border-radius:14px;font-size:19px;line-height:1.6}blockquote:before{content:'“';display:block;color:var(--blue);font: bold 40px/1 Georgia}.empty{text-align:center;padding:65px 10px}.empty button{margin:20px auto}#toast{position:fixed;z-index:5;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#151b27;color:white;padding:12px 18px;border-radius:12px;width:max-content;max-width:90%}#toast:empty{display:none}dialog{border:none;border-radius:14px;width:min(90%,400px)}textarea{width:100%;min-height:140px;font:inherit;margin:10px 0}li{margin:8px 0}ul{padding-left:20px}
+/* Tạm ẩn hàng lọc danh mục dưới ô tìm kiếm. */
+.filters{display:none}
+#list{margin-top:16px}
+.library{justify-content:flex-start;gap:12px}
+.saved-tabs{display:flex;border-bottom:1px solid var(--line);margin:0 0 16px}
+.saved-tabs button{flex:1;padding:10px 0;font-weight:600;border-bottom:3px solid transparent;color:var(--gray)}
+.saved-tabs .on{color:var(--blue);border-color:currentColor}
+.grid{grid-auto-rows:1px;align-items:start;gap:0 10px}
+.grid .picture{border-radius:17px;margin-bottom:7px}
+.grid h3{padding:0 4px;font-size:14px}
+img.picture{aspect-ratio:auto;height:auto}
+.source{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:var(--gray);font-size:13px}
+.source select{min-width:0;max-width:100%;font-weight:600;color:var(--blue);text-overflow:ellipsis}
+.text,.detail{overflow-wrap:anywhere}
+.text p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.text .row button{flex:none}
+.text .row small{min-width:0;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+blockquote{white-space:pre-wrap;font-size:16px}
+</style>
+<div id="app"></div><div id="toast" role="status"></div><dialog><h2>Sao chép thủ công</h2><textarea readonly></textarea><button class="copy" onclick="this.parentNode.close()">Đóng</button></dialog>
+<script>/*DATA*/</script><script>/*APP*/</script></html>
