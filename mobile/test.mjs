@@ -47,6 +47,14 @@ if(process.argv.includes('--admin')){
  await wait(350);await check("state.rows[0].deleted && items.length===25");
  }finally{server.kill()}
 }else{
+await call('Page.enable');
+await call('Page.addScriptToEvaluateOnNewDocument',{source:`
+ (()=>{
+   const network=window.fetch;
+   window.fetch=(url,opts)=>String(url).endsWith('/rpc/feed')
+     ?Promise.resolve(Response.json({version:0,rows:[]})):network(url,opts);
+ })();
+`});
 await size(390);await call('Page.navigate',{url:new URL('../index.html',import.meta.url).href});await wait(650);
 const memeCount=fs.readdirSync(new URL('../../Meme/',import.meta.url)).filter(n=>/\.(jpe?g|webp)$/i.test(n)).length;
 await check(`document.querySelectorAll(".card").length===${memeCount} && [...document.querySelectorAll("img")].every(img=>img.naturalWidth>0)`);
@@ -55,23 +63,75 @@ if(new Set(originals.map(([name])=>name)).size!==memeCount || originals.some(([n
 await shot('meme-demo');
 await check(`$('input').value='meo';$('input').oninput({target:$('input')});document.querySelectorAll('.card').length===7`);
 await run(`$('input').value='';$('input').oninput({target:$('input')})`);
-await run(`$('.save').click();location.reload()`);await wait(650);
+await check(`$('.save').click();accountBox.open&&!saved.size&&!!$('#member [name=identity]')`);
+await check(`$('#member [data-page=signup]').click();!!$('#member [name=username]')`);
+await run(`accountBox.close()`);
+// Keep repeatable UI tests independent of production accounts.
+await call('Page.enable');
+await call('Page.addScriptToEvaluateOnNewDocument',{source:`
+ const realFetch=window.fetch;
+ window.fetch=async(url,opts)=>{
+  if(!String(url).endsWith('/member'))return realFetch(url,opts);
+  const data=opts.body instanceof FormData?Object.fromEntries(opts.body):JSON.parse(opts.body),saved=new Set(JSON.parse(localStorage.getItem('mockSaved')||'[]'));
+  if(data.op==='bookmark')data.save?saved.add(data.item):saved.delete(data.item);
+  localStorage.setItem('mockSaved',JSON.stringify([...saved]));
+  return Response.json({username:data.username||'tester',saved:[...saved],points:0,posts:data.op==='submit'?[{title:data.title,status:'pending'}]:[]});
+ };
+ localStorage.setItem('ditmememe.session',JSON.stringify({access_token:'mock',email:'tester@example.com',expires_at:4102444800}));
+`});
+await run('location.reload()');await wait(700);
+await run(`$('.save').click()`);await wait(150);
+await run('location.reload()');await wait(700);
 await check(`$('.save').classList.contains('on')`);
+await run(`$('.avatar').click()`);await wait(120);
+await check(`accountBox.open&&accountBox.textContent.includes('@tester')`);
+await run(`$('#member [data-page=rename]').click();$('#member input').value='tester2';$('#member .submit').click()`);await wait(120);
+await check(`accountBox.textContent.includes('@tester2')`);
+for(const kind of ['meme','text']){
+ await run(`$('#member [data-page=${kind}]').click();
+ $('#member [name=title]').value='Ví dụ';
+ $('#member textarea').value='Nội dung';
+ if($('#member [type=file]')){
+  const dt=new DataTransfer();dt.items.add(file(areas[0].items[0]));$('#member [type=file]').files=dt.files;
+ }
+ $('#member .submit').click()`);await wait(150);
+ await check(`accountBox.textContent.includes('Chờ duyệt')`);
+}
+await run('accountBox.close()');
 await check(`$('.open').click();current===areas[0].items[0] && $('.detail img').src===current.src`);
 await run('go(1)');
 for(let i=0;i<140&&await run('loading');i++)await wait(100);
 await check('document.querySelectorAll(".text").length===99 && !document.querySelector("select,.filters")');
 await shot('text-demo');
-await check(`for(let i=0;i<11;i++)document.querySelectorAll('.save')[i].click();saved.size===11`);
+for(const tab of [0,2,1]){
+ await run('go('+tab+')');
+ await wait(350);
+ await check(`(async()=>{
+   const button=[...document.querySelectorAll('#list .save')].at(-2);
+   if(!button)throw Error(JSON.stringify([location.hash,a,s,document.body.innerText.slice(0,120),areas.map(x=>x.items.length)]));
+   button.scrollIntoView({block:'center'});
+   const y=scrollY,top=button.getBoundingClientRect().top;
+   if(!y)return false;
+   for(const pressed of ['true','false']){
+     button.click();
+     await new Promise(resolve=>setTimeout(resolve,150));
+     if(!button.isConnected||button.getAttribute('aria-pressed')!==pressed||
+        scrollY!==y||button.getBoundingClientRect().top!==top)return false;
+   }
+   return true;
+ })()`);
+}
+await run('scrollTo(0,0)');
+await check(`(async()=>{for(let i=0;i<11;i++)await app.onclick({target:document.querySelectorAll('.save')[i]});return saved.size===11})()`);
 await run(`Object.defineProperty(navigator,'clipboard',{value:{writeText:async v=>window.copied=v}});$('.copy').click()`);
 await check(`window.copied===areas[1].items[0].body && $('#toast').textContent==='Đã sao chép'`);
 await check(`notify('');$('[data-do=only]').click();location.hash==='#saved'&&document.querySelectorAll('.saved-tabs button').length===2&&document.querySelectorAll('.card').length===1`);
 await check(`$('.saved-tabs button:last-child').click();!$('select,.filters')&&document.querySelectorAll('.card').length===10`);
 await shot('saved-demo');
 await check(`go(0);$('[data-do=only]').click();location.hash==='#saved'&&a===1`);
-await check(`$('.saved-tabs button').click();$('.save').click();!!$('.empty')`);
+await check(`(async()=>{$('.saved-tabs button').click();await app.onclick({target:$('.save')});return !!$('.empty')})()`);
 await run("notify('');go(2)");await shot('shop-demo');
-await check(`$('.save').click();$('[data-do=only]').click();document.querySelectorAll('.card').length===1`);
+await check(`(async()=>{await app.onclick({target:$('.save')});$('[data-do=only]').click();return document.querySelectorAll('.card').length===1})()`);
 await check(`$('.open').click();$('.detail h1').textContent==='bàn phím cơ' && $('a').href==='https://s.shopee.vn/7fcPjKjkee'`);
 await check(`$('.detail img').decode().then(()=>$('.detail img').naturalWidth>0)`);
 await check(`go('2-0');$('a').hostname==='shopee.vn'`);

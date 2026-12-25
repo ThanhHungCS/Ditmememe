@@ -52,7 +52,6 @@ async function loadTemplates(){
  else results();
 }
 let saved=new Set(),timer;
-try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
 const states=areas.map(()=>({query:'',category:'Tất cả',only:false,order:'default',y:0}));
 let a=0,s=states[0],current;
 const library=states.slice(0,2).map(state=>({...state,only:true}));
@@ -88,8 +87,16 @@ function photo(x,preview=false){
  return '<span class="picture" role="img" aria-label="'+escapeText(x.title)+'" style="aspect-ratio:'+ratio+';background-image:var(--img1);background-size:'+width/w*100+'% '+height/h*100+'%;background-position:'+pos+'"></span>';
 }
 const btn=(action,id,content,cls='',extra='')=>'<button class="'+cls+'" data-do="'+action+'" data-id="'+escapeText(String(id))+'" '+extra+'>'+content+'</button>';
+const saveLabel=x=>saved.has(x.id)?'Bỏ lưu':x.a===2?'Yêu thích':'Lưu';
+function paintSave(b,x){
+ const label=saveLabel(x);
+ b.classList.toggle('on',saved.has(x.id));
+ b.setAttribute('aria-pressed',String(saved.has(x.id)));
+ b.setAttribute('aria-label',label+' '+x.title);
+ if(b.closest('header'))b.lastChild.textContent=label;
+}
 function saveBtn(x,full=false){
- const yes=saved.has(x.id),label=yes?'Bỏ lưu':a===2?'Yêu thích':'Lưu';
+ const yes=saved.has(x.id),label=saveLabel(x);
  return btn('save',x.id,icon(a===2?'heart':'save')+(full?label:''),'save '+(yes?'on ':'')+(a===2?'heart':''),'aria-label="'+label+' '+escapeText(x.title)+'" aria-pressed="'+yes+'"');
 }
 const copyBtn=x=>btn('copy',x.id,icon('copy')+'Sao chép','copy');
@@ -130,7 +137,7 @@ function listing(){
  const heading=inLibrary?
  '<header class="library">'+btn('back','',icon('back'),'','aria-label="Quay lại"')+'<h1>Đã lưu</h1></header>'+
  '<div class="saved-tabs">'+library.map((_,i)=>btn('savedTab',i,areas[i].name,i===a?'on':'','aria-pressed="'+(i===a)+'"')).join('')+'</div>':
- '<header><h1>'+area.name+'</h1>'+btn('only','',icon(a===2?'heart':'save')+fav(),s.only?'on':'','aria-pressed="'+s.only+'"')+'</header>';
+ '<header><h1>'+area.name+'</h1>'+btn('only','',icon(a===2?'heart':'save')+fav(),s.only?'on':'','aria-pressed="'+s.only+'"')+btn('account','',accountIcon(),'avatar','aria-label="Tài khoản"')+'</header>';
  app.innerHTML=heading+
  '<label class="search">'+icon('search')+'<input type="search" aria-label="'+area.placeholder+'" placeholder="'+area.placeholder+'"></label>'+
  (a===1?'':'<div class="filters">'+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',escapeText(k),escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>')+
@@ -151,6 +158,7 @@ function details(x){
 }
 history.scrollRestoration='manual';
 function render(){
+ if(pendingFeed){pendingFeed=false;mergeContent()}
  window.trialAds?.clear();
  const route=location.hash.slice(1);
  current=all.find(x=>x.id===route);
@@ -184,6 +192,10 @@ function download(f){
 app.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const {do:action,id}=b.dataset,x=all.find(t=>t.id===id);
+ if(action==='account'||(!profile&&['only','save'].includes(action))){
+  if(session)await refreshProfile();
+  if(action==='account'||!profile)return panel();
+ }
  try{
  switch(action){
  case 'retry':loadTemplates();break;
@@ -202,10 +214,20 @@ app.onclick=async e=>{
  case 'save':{
  const had=saved.has(id);
  if(!had&&a!==2&&areas[a].items.filter(t=>saved.has(t.id)).length>=10)return notify('Đã đủ 10 mục Free. Bỏ lưu một mục để lưu thêm.');
- if(had)saved.delete(id);else saved.add(id);
+ b.disabled=true;
+ try{await saveMemberItem(x,!had)}
+ catch(error){notify(error.message);return}
+ finally{b.disabled=false}
+ if(!b.isConnected)return;
  notify(had?'Đã bỏ lưu':a===2?'Đã thêm vào yêu thích':'Đã lưu '+areas[a].name);
- try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{notify('Chỉ lưu được trong phiên này')}
- if(current)details(current);else results();
+ // Keep image layout, keyboard focus and native ad slots intact.
+ if(!current&&s.only&&had){
+  const card=b.closest('.card');
+  masonry.unobserve(card);
+  card.remove();
+  if(!$('#list .open'))results();
+  else window.trialAds?.reposition?.();
+ }
  if(!had&&a!==2)window.trialAds?.action(a,'save');
  break}
  case 'copy':
@@ -234,7 +256,7 @@ app.onclick=async e=>{
 const original=areas.map(area=>area.items.slice());
 const contentEndpoint=location.hostname==='127.0.0.1' && location.protocol==='http:'?'/content':
  window.cmsConfig?.url?window.cmsConfig.url+'/rest/v1/rpc/feed':'';
-let snapshot={version:-1,rows:[]};
+let snapshot={version:-1,rows:[]},pendingFeed=false;
 function mergeContent(){
  const map=new Map(original.flat().map(x=>[x.id,x]));
  for(const row of snapshot.rows){
@@ -265,7 +287,16 @@ async function syncContent(){
   const data=await res.json();
   if(!Number.isSafeInteger(data.version)||data.version<=snapshot.version||!Array.isArray(data.rows))return;
   if(data.rows.some(row=>row.url&&!/^https:\/\/(s\.)?shopee\.vn\//i.test(row.url)))return;
-  snapshot=data;mergeContent();
+  const keepFeed=window.trialAds&&!current&&a!==2&&scrollY>0&&$('#list .open');
+  snapshot=data;
+  if(keepFeed){
+   pendingFeed=true;
+   window.trialAds.configure?.(data.ads);
+   if(!data.ads?.enabled)window.trialAds.clear();
+   localStorage.setItem('cms:'+contentEndpoint,JSON.stringify(data));
+   return;
+  }
+  pendingFeed=false;mergeContent();
   const pos=scrollY;
   render();scrollTo(0,pos);
   localStorage.setItem('cms:'+contentEndpoint,JSON.stringify(data));
@@ -279,3 +310,4 @@ if(contentEndpoint){
  setInterval(()=>{if(!document.hidden)syncContent()},300000);
 }
 render();
+refreshProfile().then(()=>{if(inLibrary&&profile)results()});

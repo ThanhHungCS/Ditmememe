@@ -1,10 +1,12 @@
 import {initial,edit,imageName} from './supabase/functions/content/model.mjs';
 import './admin/public.js';
+import {members} from './members.mjs';
 const {url,key}=globalThis.cmsConfig;
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 export default {
  async fetch(request,env){
   const {origin,pathname}=new URL(request.url);
+  if(pathname==='/member')return members(request,env);
   try{
    if(request.method==='GET'&&/^\/images\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(pathname)){
     const file=await env.IMAGES.get(pathname.slice(8));

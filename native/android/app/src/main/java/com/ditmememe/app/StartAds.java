@@ -3,6 +3,7 @@ package com.ditmememe.app;
 import android.widget.*;
 import android.view.*;
 import android.graphics.Color;
+import android.graphics.Rect;
 import com.getcapacitor.*;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.startapp.sdk.ads.nativead.*;
@@ -15,7 +16,7 @@ public class StartAds extends Plugin {
     private StartAppAd inter;
     private StartAppNativeAd loader;
     private final List<NativeAdDetails> ads = new ArrayList<>();
-    private final Map<Integer,View> views = new HashMap<>();
+    private final Map<Integer,AdCard> views = new HashMap<>();
     private String nativeState="Chưa yêu cầu",fullState="Chưa yêu cầu";
     private String reason(Ad ad){
         String error=ad==null?null:ad.getErrorMessage();
@@ -39,7 +40,14 @@ public class StartAds extends Plugin {
         });
     }
     private int tab=-1, epoch;
-    private boolean showing;
+    private boolean showing, suspended;
+    @PluginMethod public void suspend(PluginCall call){
+        ui(()->{
+            suspended=call.getBoolean("hidden",false);
+            for(View card:views.values())card.setVisibility(suspended?View.INVISIBLE:View.VISIBLE);
+            call.resolve();
+        });
+    }
     private static final String LAST="lastAction";
     private boolean enabled(){return !BuildConfig.START_ID.isEmpty();}
     private void ui(Runnable work){getActivity().runOnUiThread(work);}
@@ -79,8 +87,49 @@ public class StartAds extends Plugin {
             if(!started){nativeState="Không khởi chạy được";call.resolve();}
         });
     }
-    private View create(NativeAdDetails ad){
-        LinearLayout box=new LinearLayout(getActivity());
+    // Native children sit above HTML regardless of the navigation bar's z-index.
+    private static final class AdCard extends LinearLayout implements ViewTreeObserver.OnPreDrawListener {
+        private final View viewport;
+        private final Rect visible = new Rect();
+        int bottomInset;
+        AdCard(View viewport){
+            super(viewport.getContext());
+            this.viewport=viewport;
+        }
+        @Override protected void onAttachedToWindow(){
+            super.onAttachedToWindow();
+            getViewTreeObserver().addOnPreDrawListener(this);
+        }
+        @Override protected void onDetachedFromWindow(){
+            getViewTreeObserver().removeOnPreDrawListener(this);
+            super.onDetachedFromWindow();
+        }
+        private int visibleBottom(){
+            int limit=viewport.getScrollY()+viewport.getHeight()-bottomInset-getTop();
+            return Math.max(0,Math.min(getHeight(),limit));
+        }
+        @Override public boolean onPreDraw(){
+            int bottom=visibleBottom();
+            if(visible.bottom!=bottom || visible.right!=getWidth()){
+                visible.set(0,0,getWidth(),bottom);
+                setClipBounds(visible);
+            }
+            return true;
+        }
+        @Override public boolean dispatchTouchEvent(MotionEvent event){
+            if(event.getY()<visibleBottom())return super.dispatchTouchEvent(event);
+            if(event.getActionMasked()!=MotionEvent.ACTION_DOWN){
+                MotionEvent cancel=MotionEvent.obtain(event);
+                cancel.setAction(MotionEvent.ACTION_CANCEL);
+                super.dispatchTouchEvent(cancel);
+                cancel.recycle();
+            }
+            return false;
+        }
+    }
+    private AdCard create(NativeAdDetails ad){
+        AdCard box=new AdCard(bridge.getWebView());
+        if(suspended)box.setVisibility(View.INVISIBLE);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setBackgroundColor(Color.rgb(244,247,252));
         box.setPadding(px(8),px(5),px(8),px(5));
@@ -108,8 +157,9 @@ public class StartAds extends Plugin {
         ui(()->{
             int i=call.getInt("index",-1);
             if(i>=0 && i<ads.size() && call.getInt("tab",-1)==tab){
-                View v=views.get(i);
+                AdCard v=views.get(i);
                 if(v==null){v=create(ads.get(i));views.put(i,v);}
+                v.bottomInset=px(call.getInt("bottomInset",0));
                 int x=px(call.getInt("x",0)),y=px(call.getInt("y",0));
                 int w=px(call.getInt("width",0)),h=px(210);
                 v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));

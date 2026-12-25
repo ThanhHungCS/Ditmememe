@@ -13,4 +13,4 @@ fs.writeFileSync('../admin/base.js',read('data.js')+'\nconst images='+JSON.strin
 fs.mkdirSync('../.admin-dist',{recursive:true});
 for(const file of ['index.html','base.js','main.js'])fs.copyFileSync('../admin/'+file,'../.admin-dist/'+file);
 fs.writeFileSync('../.admin-dist/config.js',config);
-fs.writeFileSync('../index.html',read('template.html').replace('/*DATA*/',()=>read('data.js')+'\nconst images='+JSON.stringify(images)+';').replace('/*APP*/',()=>config+'\n'+read('app.js')));
+fs.writeFileSync('../index.html',read('template.html').replace('/*DATA*/',()=>read('data.js')+'\nconst images='+JSON.stringify(images)+';').replace('/*APP*/',()=>config+'\n'+read('account.js')+'\n'+read('app.js')));

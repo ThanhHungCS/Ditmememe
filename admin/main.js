@@ -1,6 +1,7 @@
 const $=q=>document.querySelector(q),main=$('main'),dialog=$('dialog'),editor=$('#editor');
 const {url,key,local}=window.cmsConfig||{};
 const names=['Meme','Văn mẫu','Hàng ngon','Quảng cáo','Nhật ký'];
+if(!local)names.push('Duyệt bài');
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const statusText=s=>$('#status').textContent=s;
 const updates=local?new BroadcastChannel('cms'):null;
@@ -36,13 +37,58 @@ $('#login').onsubmit=async e=>{
  }catch(err){statusText(err.message)}
 };
 if(local)start();else if(url&&key)$('#login').hidden=false;else statusText('Chưa cấu hình máy chủ.');
+async function moderation(data){
+ const response=await fetch('/member',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!response.ok)throw Error((await response.json()).error||'Vui lòng đăng nhập lại');
+ return data.op==='preview'?response.blob():response.json();
+}
+let queueVersion=0;
+async function reviewQueue(version){
+ try{
+  const posts=await moderation({op:'queue'});
+  if(version!==queueVersion)return;
+  if(!posts.length){main.insertAdjacentHTML('beforeend','<p>Không có bài chờ duyệt.</p>');return}
+  for(const post of posts){
+   const row=document.createElement('article');
+   row.style.display='block';
+   row.innerHTML='<small>'+names[post.kind]+' · @'+esc(post.username)+' · '+new Date(post.created).toLocaleString('vi-VN')+'</small><h3 style="overflow-wrap:anywhere">'+esc(post.title)+'</h3><p style="white-space:pre-wrap">'+esc(post.body)+'</p><footer><button class="danger">Từ chối</button><button class="primary">Duyệt · +10 điểm</button></footer>';
+   main.append(row);
+   const buttons=row.querySelectorAll('button');
+   if(post.photo){
+    buttons[1].disabled=true;
+    const img=document.createElement('img');
+    img.style.cssText='width:100%;height:auto;max-height:450px;object-fit:contain';
+    img.alt='Đang tải ảnh chờ duyệt';
+    row.querySelector('p').before(img);
+    moderation({op:'preview',id:post.id}).then(blob=>{
+     if(!row.isConnected)return;
+     img.onload=()=>{URL.revokeObjectURL(img.src);buttons[1].disabled=false};
+     img.onerror=()=>{URL.revokeObjectURL(img.src);img.alt='Ảnh lỗi'};
+     img.src=URL.createObjectURL(blob);
+    }).catch(e=>img.alt=e.message);
+   }
+   buttons.forEach((button,i)=>button.onclick=async()=>{
+    if(!confirm((i?'Đăng bài và cộng 10 điểm cho người gửi?':'Từ chối bài này?')))return;
+    buttons.forEach(b=>b.disabled=true);
+    try{
+     await moderation({op:'review',id:post.id,decision:i?'approve':'reject'});
+     state=await api({op:'list'});
+     statusText(i?'Đã đăng bài và cộng 10 điểm.':'Đã từ chối bài.');
+    }catch(e){statusText(e.message)}
+    if(version===queueVersion)show(5);
+   });
+  }
+ }catch(e){statusText(e.message)}
+}
 async function show(n){
+ queueVersion++;
  tab=n;
  $('nav').innerHTML=names.map((s,i)=>'<button class="'+(i===n?'active':'')+'">'+s+'</button>').join('');
  document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{statusText('');show(i)});
  main.innerHTML='<h1>'+names[n]+'</h1>';
+ if(n===5)return reviewQueue(queueVersion);
  if(n===4){
-  const verbs={save:'Cập nhật',delete:'Xóa',ads:'Cấu hình'};
+  const verbs={save:'Cập nhật',delete:'Xóa',ads:'Cấu hình',approve:'Duyệt bài'};
   main.innerHTML+=state.log.map(l=>'<article><div>'+verbs[l.op]+' · '+esc(l.label)+'<small>'+esc(l.actor)+' · '+new Date(l.time).toLocaleString('vi-VN')+'</small></div></article>').join('')||'Chưa có thay đổi.';
   return;
  }

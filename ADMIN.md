@@ -21,7 +21,16 @@ Khi tạo môi trường mới, chạy supabase/schema.sql, tạo tài khoản A
 
 Chạy node mobile/build.mjs với thư mục Meme bên cạnh repo. Lệnh tạo index.html và .admin-dist. Dùng wrangler deploy cho Admin, triển khai index.html qua nhánh main cho web. Trong native chạy node prepare.mjs rồi node node_modules/@capacitor/cli/bin/capacitor copy android trước khi build APK. Không cần build lại khi chỉ thay đổi nội dung.
 
+## Tài khoản và đóng góp từ bản 1.6
+
+Người dùng chọn biểu tượng tài khoản ở đầu danh sách. Khách vẫn xem, tìm kiếm, tải ảnh và sao chép văn mẫu. Sau khi đăng nhập, mục lưu và yêu thích đi theo tài khoản. Tùy chọn nhập mục cũ chỉ hiện nếu còn dữ liệu lưu trên thiết bị. Người dùng được đổi tên hai lần trong 30 ngày. Email hiện chưa yêu cầu xác minh nên không dùng làm bằng chứng sở hữu.
+
+Trong Admin online, mở **Duyệt bài**. Bài chờ duyệt không xuất hiện trong nguồn cấp công khai. Mỗi lần duyệt hợp lệ đăng một bài và ghi 10 điểm trong cùng giao dịch. Từ chối không cộng điểm. Trạng thái nằm trong mục tài khoản của người gửi. Tài khoản có thể có tối đa 10 bài chờ xử lý.
+
+Khi thiết lập môi trường khác, cấu hình bí mật MEMBER_GATE trong Wrangler, thay mã băm SHA-256 tương ứng và UUID quản trị trong supabase/members.sql rồi chạy một lần sau schema.sql và feed.sql. Không ghi bí mật vào repo. Đổi URL Worker trong SQL và mobile/account.js. Các tệp ảnh chờ kiểm duyệt nằm trong thư mục pending của bucket riêng. Giữ bucket ở chế độ riêng tư.
+
 ## Kiểm thử trên Windows
 
 - `node mobile/test.mjs` kiểm tra web trên Chrome.
 - `node mobile/test.mjs --admin` chạy thử bằng thư mục tạm và cổng 4179.
+- `node supabase/test-members.mjs` dùng @electric-sql/pglite để kiểm thử giao dịch trong cơ sở dữ liệu tạm. Có thể đặt PGLITE_PATH tới thư mục gói nếu cài bên ngoài repo.
