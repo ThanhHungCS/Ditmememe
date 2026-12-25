@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ditmememe · Quản trị</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f6fa;color:#18243b;font:15px/1.5 system-ui;margin:0 auto;padding:22px;max-width:1080px}
+header,nav,section,article,footer{display:flex;align-items:center;gap:10px}header,footer{justify-content:space-between}
+header{margin-bottom:28px}strong{font-size:19px;letter-spacing:-.6px}small{color:#62718c;display:block}button,input,textarea{font:inherit;border-radius:10px;padding:10px 14px;background:white;color:inherit;border:1px solid #dce1ea}
+button{cursor:pointer;font-weight:600;white-space:nowrap}button:hover{border-color:#5361db}.primary,.active{color:white;background:#344aca;border-color:transparent}
+nav{overflow:auto;padding-bottom:8px}nav button{background:transparent;border:0}h1{font-size:26px;margin:18px 0}section{margin-bottom:18px;flex-wrap:wrap}section input{flex:1;min-width:150px}
+article,form{background:white;padding:14px;border-radius:15px;margin:8px 0;border:1px solid #e6eaf2}article div{flex:1;min-width:0;overflow-wrap:anywhere}
+img{width:58px;height:58px;object-fit:cover;border-radius:9px}dialog{border:none;border-radius:20px;padding:0;width:min(520px,96vw);color:inherit}dialog::backdrop{background:#13234777}
+form{max-width:540px;padding:22px}dialog form{border:none;margin:0}label{display:block;margin-bottom:14px;font-weight:500}label input:not([type=checkbox]),textarea{display:block;width:100%;margin-top:4px;font-weight:400}textarea{min-height:110px}
+.danger{color:#b42a45}p{overflow-wrap:anywhere}#status{color:#3345a0}footer{margin-top:16px}[hidden]{display:none!important}
+@media(max-width:620px){body{padding:12px}article{padding:10px;gap:6px}button{padding:9px}article img{width:42px;height:46px}article small{font-size:12px}article{font-size:14px}header{margin:10px 0 20px}}
+</style>
+<header><div><strong>Ditmememe</strong><small>Quản trị nội dung</small></div><div id="account"></div></header>
+<form id="login" hidden><h1>Đăng nhập</h1><label>Email<input type="email" name="email" required></label><label>Mật khẩu<input type="password" name="password" required></label><button class="primary">Đăng nhập</button></form>
+<nav></nav><p role="status" id="status"></p><main></main>
+<dialog><form id="editor"></form></dialog>
+<script src="config.js"></script><script src="base.js"></script><script src="main.js"></script></html>

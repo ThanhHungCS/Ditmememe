@@ -1,0 +1,1 @@
+window.cmsConfig={url:"",key:""};
