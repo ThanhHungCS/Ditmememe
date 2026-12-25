@@ -84,7 +84,7 @@ function panel(page=profile?'profile':'login',message=''){
   const product=page==='product',image=page!=='text';
   title=product?'Đăng sản phẩm Hàng ngon':image?'Đóng góp meme':'Đóng góp văn mẫu';
   content=(product&&!session?'<small>Sản phẩm sẽ hiển thị sau khi được duyệt.</small>':'<small>Bạn nhận 10 điểm khi bài được duyệt và đăng.</small>')+'<label>'+(product?'Tên sản phẩm':'Tiêu đề')+'<input name="title" required maxlength="160"></label>'+
-   (product?'<label>Link Shopee của bạn<input name="product_url" type="url" placeholder="https://s.shopee.vn/…" required maxlength="2048"></label><small>Nút Mua ngay sẽ mở đúng đường dẫn bạn gửi, kể cả link tiếp thị liên kết.</small>':'')+
+   (product?'<label>Danh mục<input name="category" list="product-categories" placeholder="Ví dụ: Máy tính, Sách, Skincare" required maxlength="120"></label><datalist id="product-categories">'+[...new Set(areas[2].items.map(x=>x.cat).filter(Boolean))].map(cat=>'<option value="'+escapeText(cat)+'"></option>').join('')+'</datalist><label>Link Shopee của bạn<input name="product_url" type="url" placeholder="https://s.shopee.vn/…" required maxlength="2048"></label><small>Nút Mua ngay sẽ mở đúng đường dẫn bạn gửi, kể cả link tiếp thị liên kết.</small>':'')+
    (image?'<label>Ảnh JPG, PNG hoặc WebP · tối đa 5 MB<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>':'')+
    '<label>'+(image?'Mô tả (tùy chọn)':'Nội dung')+'<textarea name="body" maxlength="12000" '+(image?'':'required')+'></textarea></label>';
   submit='Gửi duyệt';
@@ -119,6 +119,7 @@ function panel(page=profile?'profile':'login',message=''){
    }else if(page==='rename'){
     updateProfile(await member({op:'rename',username:fields.username}));panel('profile','Đã lưu tên mới.');
    }else{
+    if(page==='product'&&!fields.category?.trim())throw Error('Hãy nhập danh mục sản phẩm.');
     if(fields.photo?.size>5242880)throw Error('Ảnh vượt quá 5 MB.');
     values.set('kind',page==='product'?'2':page==='meme'?'0':'1');values.set('op','submit');
     const result=await member(values);

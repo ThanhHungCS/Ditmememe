@@ -151,8 +151,8 @@ function details(x){
  const shop=a===2,text=a===1;
  app.innerHTML='<header>'+btn('back','',icon('back')+areas[a].name)+saveBtn(x,true)+'</header><main class="detail">'+
  '<div class="feature '+(text?'reading':'visual')+'">'+(text?'':photo(x))+'<div class="info"><small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
- (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p>'+escapeText(x.body)+'</p>')+
- (shop?(x.use?'<ul>'+x.use.split('|').map(t=>'<li>'+escapeText(t)+'</li>').join('')+'</ul>':'')+'<div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url?escapeText(x.url):'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div>':
+ (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p style="white-space:pre-line">'+escapeText(x.body)+'</p>')+
+ (shop?'<div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url?escapeText(x.url):'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div>':
  '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+escapeText(x.use)+'</p>'))+
  '</div></div><h2>Có thể bạn thích</h2><div class="'+(text?'templates':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,text?2:5).map(card).join('')+'</div></main>';
  packCards();
@@ -266,6 +266,7 @@ function mergeContent(){
   const base=map.get(row.id);
   if(!base&&!row.src&&row.a!==1)continue;
   const x={...base,...row,src:row.src||base?.src};
+  if(x.a===2){x.body=productDescription(x);x.use=''}
   if(row.src){
    x.filename=row.src.split('/').pop();
    delete x.blob;

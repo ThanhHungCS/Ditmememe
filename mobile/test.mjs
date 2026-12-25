@@ -45,6 +45,7 @@ if(process.argv.includes('--admin')){
  await wait(350);await check("state.rows[0].title==='Edited'");
  await run("window.confirm=()=>true;openEditor(items[0]);$('footer .danger').click()");
  await wait(350);await check("state.rows[0].deleted && items.length===25");
+ await check("show(2);openEditor(items[0]);!editor.elements.use && editor.elements.body.value.includes('13 chế độ') && !editor.elements.body.value.includes('|')");
  }finally{server.kill()}
 }else{
 await call('Page.enable');
@@ -68,6 +69,9 @@ await check(`$('#member [data-page=signup]').click();!!$('#member [name=username
 await run("accountBox.close();go(2)");await wait(120);
 await check(`$('.product-entry').getBoundingClientRect().height>=44 && $('.product-entry').getBoundingClientRect().top>=$('.search').getBoundingClientRect().bottom`);
 await check(`$('[data-do=product]').click();accountBox.open&&!!$('#member [name=product_url]')&&!$('#member [name=password]')`);
+await check(`$('#member [name=category]').required && $('#product-categories').options.length>0`);
+await check(`$('input[type=search]').value='am thanh';$('input[type=search]').oninput({target:$('input[type=search]')});$('#list .open').textContent.includes('Tai nghe')`);
+await run(`$('input[type=search]').value='';$('input[type=search]').oninput({target:$('input[type=search]')})`);
 await run("accountBox.close();go(0)");
 // Keep repeatable UI tests independent of production accounts.
 await call('Page.enable');

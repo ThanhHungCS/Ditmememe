@@ -54,6 +54,9 @@ async function reviewQueue(version){
    row.innerHTML='<small>'+names[post.kind]+' · '+(post.guest?'Khách':'@'+esc(post.username))+' · '+new Date(post.created).toLocaleString('vi-VN')+'</small><h3 style="overflow-wrap:anywhere">'+esc(post.title)+'</h3><p style="white-space:pre-wrap">'+esc(post.body)+'</p><footer><button class="danger">Từ chối</button><button class="primary">'+(post.guest?'Duyệt':'Duyệt · +10 điểm')+'</button></footer>';
    main.append(row);
    if(post.kind===2){
+    const category=document.createElement('small');
+    category.textContent='Danh mục · '+(post.category||'Cộng đồng');
+    row.querySelector('h3').after(category);
     const link=document.createElement('a');
     link.textContent=post.product_url;
     link.href=post.product_url;
@@ -140,7 +143,7 @@ function list(){
   if(hide!==undefined){const x=items[hide];change('save',{...x,hidden:!x.hidden},e.target)}
  };
 }
-const clean=x=>({id:x.id,a:x.a,title:x.title,cat:x.cat||'',body:x.body||'',use:x.use||'',url:x.url||'',src:x.src||'',hidden:!!x.hidden,priority:x.priority||0});
+const clean=x=>({id:x.id,a:x.a,title:x.title,cat:x.cat||'',body:x.a===2?productDescription(x):x.body||'',use:x.a===2?'':x.use||'',url:x.url||'',src:x.src||'',hidden:!!x.hidden,priority:x.priority||0});
 let busy=false;
 async function change(op,item,button){
  if(busy)return;
@@ -160,7 +163,7 @@ function openEditor(existing){
  field(!existing&&!tab?'Tiêu đề (để trống để dùng tên tệp)':'Tiêu đề','title','maxlength="250" '+(existing||tab?'required':''))+
  field('Danh mục','cat','maxlength="120"')+'<label>'+(tab===1?'Nội dung':'Mô tả')+'<textarea name="body" '+(tab===1?'required':'')+'></textarea></label>'+
  (tab===2?field('Liên kết Shopee','url','type="url" '+(!existing||x.url?'required':'')):'')+
- (tab===1?'':field(tab?'Điểm nổi bật, ngăn cách bằng |':'Tình huống sử dụng','use'))+
+ (tab===0?field('Tình huống sử dụng','use'):'')+
  field('Ưu tiên (số lớn lên trước)','priority','type="number" required min="0" max="999999"')+
  '<label><input type="checkbox" name="hidden"> Ẩn bài</label><footer>'+(existing?'<button type="button" class="danger">Xóa</button>':'')+'<button type="button" id="cancel">Hủy</button><button class="primary">Lưu</button></footer>';
  const f=editor.elements;

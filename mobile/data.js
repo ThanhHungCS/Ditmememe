@@ -27,18 +27,22 @@ const areas = [
  ]},
  {name:'Văn mẫu',icon:'file',placeholder:'Tìm văn mẫu, tình huống…',rows:[]},
  {name:'Hàng ngon',icon:'bag',placeholder:'Tìm sản phẩm…',rows:[
- ['Bàn phím cơ xanh trắng','Máy tính','Bàn phím nhỏ gọn cho góc làm việc.','Phím phối hai màu|Bố cục không có cụm phím số'],
- ['Chuột không dây','Máy tính','Chuột trắng dáng thấp cho bàn làm việc nhỏ.','Kiểu dáng tối giản|Dễ mang theo'],
- ['Tai nghe chụp tai','Âm thanh','Tai nghe màu đen với đệm ôm tai.','Đệm đầu mềm|Vành tai lớn'],
- ['Đèn màn hình','Góc làm việc','Đèn thanh đặt phía trên màn hình.','Tiết kiệm diện tích bàn|Chiếu sáng vùng bàn phím'],
- ['Giá đỡ laptop','Góc làm việc','Giá kê máy tính xách tay dạng mở.','Nâng màn hình|Khoảng thoáng bên dưới'],
- ['Lót chuột đen','Máy tính','Tấm lót chuột màu đen trung tính.','Góc bo tròn|Bề mặt rộng']
+ ['Bàn phím cơ xanh trắng','Máy tính','Bàn phím nhỏ gọn cho góc làm việc.\nPhím phối hai màu\nBố cục không có cụm phím số',''],
+ ['Chuột không dây','Máy tính','Chuột trắng dáng thấp cho bàn làm việc nhỏ.\nKiểu dáng tối giản\nDễ mang theo',''],
+ ['Tai nghe chụp tai','Âm thanh','Tai nghe màu đen với đệm ôm tai.\nĐệm đầu mềm\nVành tai lớn',''],
+ ['Đèn màn hình','Góc làm việc','Đèn thanh đặt phía trên màn hình.\nTiết kiệm diện tích bàn\nChiếu sáng vùng bàn phím',''],
+ ['Giá đỡ laptop','Góc làm việc','Giá kê máy tính xách tay dạng mở.\nNâng màn hình\nKhoảng thoáng bên dưới',''],
+ ['Lót chuột đen','Máy tính','Tấm lót chuột màu đen trung tính.\nGóc bo tròn\nBề mặt rộng','']
  ]}
 ];
 areas.forEach((area,a)=>area.items=area.rows.map(([title,cat,body,use,filename],i)=>({a,i,filename,id:filename?'m-'+encodeURIComponent(filename):a+'-'+i,title,cat,body,use})));
 areas[2].items.unshift({
  a:2,id:'keyboard-rainbow',title:'bàn phím cơ',cat:'Máy tính',
- body:'Bàn phím cơ với đèn LED Rainbow cho góc chơi game. Thiết kế gọn giúp bạn có thêm chỗ di chuột mà vẫn giữ cụm phím mũi tên riêng.',
- use:'13 chế độ ánh sáng để thay đổi hiệu ứng đèn|Hai màu bàn phím để chọn là đen và trắng|Có hàng phím F1–F12, không có cụm phím số bên phải',
+ body:'Bàn phím cơ với đèn LED Rainbow cho góc chơi game. Thiết kế gọn giúp bạn có thêm chỗ di chuột mà vẫn giữ cụm phím mũi tên riêng.\n13 chế độ ánh sáng để thay đổi hiệu ứng đèn\nHai màu bàn phím để chọn là đen và trắng\nCó hàng phím F1–F12, không có cụm phím số bên phải',
+ use:'',
  image:'keyboard',url:'https://s.shopee.vn/7fcPjKjkee'
 });
+
+function productDescription(item){
+ return [item.body,item.use].filter(Boolean).join('\n').replace(/[ \t]*[|][ \t]*/g,'\n');
+}

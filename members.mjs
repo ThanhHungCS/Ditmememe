@@ -43,6 +43,8 @@ export async function members(req,env){
    if(![0,1,2].includes(kind)||!data.title?.trim()||data.title.length>160||typeof data.body!=='string'||data.body.length>12000||(kind===1&&!data.body.trim()))return fail('Kiểm tra tiêu đề và nội dung.');
    const product_url=kind===2?String(data.product_url||'').trim():null;
    if(kind===2&&(!/^https:\/\/(s\.)?shopee\.vn\/[^\s"<>]+$/i.test(product_url)||product_url.length>2048))return fail('Hãy nhập link https://shopee.vn/ hoặc https://s.shopee.vn/ của bạn.');
+   const category=kind===2?String(data.category??'Cộng đồng').trim():null;
+   if(kind===2&&(!category||category.length>120))return fail('Danh mục cần từ 1 đến 120 ký tự.');
    let photo=null;
    if(kind!==1){
     if(!(data.photo instanceof File))return fail('Hãy chọn ảnh.');
@@ -52,7 +54,7 @@ export async function members(req,env){
     await env.IMAGES.put('pending/'+photo,bytes,{httpMetadata:{contentType:'image/'+photo.split('.').pop().replace('jpg','jpeg')}});
    }
    try{
-    const payload={op,kind,photo,product_url,title:data.title,body:data.body};
+    const payload={op,kind,photo,product_url,category,title:data.title,body:data.body};
     if(guest){
      const source=env.MEMBER_GATE+':guest:'+req.headers.get('CF-Connecting-IP');
      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));

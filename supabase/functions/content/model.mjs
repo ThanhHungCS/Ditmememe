@@ -33,6 +33,10 @@ export function edit(state,input,actor,assets){
    if(id.startsWith("cms-"))check(a===1?body:src&&(a!==2||url));
    check(typeof item.hidden==="boolean");
    row={id,a,title:label,cat,body,use,url,src,hidden:item.hidden,priority:integer(item.priority,999999)};
+   if(a===2){
+    row.body=[body,use].filter(Boolean).join('\n').replace(/[ \t]*[|][ \t]*/g,'\n');
+    row.use='';
+   }
   }else check(op==="delete");
   rows=[row,...rows.filter(x=>x.id!==id)];
  }
