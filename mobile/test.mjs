@@ -66,6 +66,7 @@ await run(`$('input').value='';$('input').oninput({target:$('input')})`);
 await check(`$('.save').click();accountBox.open&&!saved.size&&!!$('#member [name=identity]')`);
 await check(`$('#member [data-page=signup]').click();!!$('#member [name=username]')`);
 await run("accountBox.close();go(2)");await wait(120);
+await check(`$('.product-entry').getBoundingClientRect().height>=44 && $('.product-entry').getBoundingClientRect().top>=$('.search').getBoundingClientRect().bottom`);
 await check(`$('[data-do=product]').click();accountBox.open&&!!$('#member [name=product_url]')&&!$('#member [name=password]')`);
 await run("accountBox.close();go(0)");
 // Keep repeatable UI tests independent of production accounts.

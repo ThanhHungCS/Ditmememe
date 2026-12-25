@@ -140,7 +140,8 @@ function listing(){
  '<header><h1>'+area.name+'</h1>'+btn('only','',icon(a===2?'heart':'save')+fav(),s.only?'on':'','aria-pressed="'+s.only+'"')+btn('account','',accountIcon(),'avatar','aria-label="Tài khoản"')+'</header>';
  app.innerHTML=heading+
  '<label class="search">'+icon('search')+'<input type="search" aria-label="'+area.placeholder+'" placeholder="'+area.placeholder+'"></label>'+
- (a===1?'':'<div class="filters">'+(a===2&&!s.only?btn('product','','+ Đăng sản phẩm','product-entry'):'')+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',k,escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>')+
+ (a===2&&!s.only?btn('product','','+ Đăng sản phẩm','product-entry'):'')+
+ (a===1?'':'<div class="filters">'+ ['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',k,escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>')+
  '<main id="list"></main>';
  $('input').value=s.query;$('input').oninput=e=>{s.query=e.target.value;results()};
  results();$('.filters .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
