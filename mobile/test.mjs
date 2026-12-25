@@ -18,6 +18,35 @@ async function run(expression){const v=await call('Runtime.evaluate',{expression
 const check=async expr=>{if(!await run(expr))throw Error(expr);console.log('OK',expr.slice(-70))};
 const size=width=>call('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<800});
 const shot=async name=>{await wait(250);fs.writeFileSync(join(dir,name+'.png'),Buffer.from((await call('Page.captureScreenshot')).data,'base64'))};
+if(process.argv.includes('--admin')){
+ const server=spawn(process.execPath,['preview.mjs'],{env:{...process.env,PORT:'4179',CMS_DIR:dir},windowsHide:true});
+ try{
+ await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('exit',reject)});
+ const visit=async path=>{await call('Page.navigate',{url:'http://127.0.0.1:4179/'+path});await wait(850)};
+ await size(390);await visit('admin/');
+ await check("items.length===24 && document.documentElement.scrollWidth<=390");
+ await check("openEditor();dialog.open");
+ await run(`(async()=>{
+ const dt=new DataTransfer();
+ for(const name of ['one.jpg','two.jpg'])dt.items.add(new File([await (await fetch(images.memes[items[0].filename])).blob()],name));
+ editor.elements.photo.files=dt.files;
+ $('footer .primary').click()})()`);
+ await wait(500);await check("items.length===26&&!dialog.open");
+ await run("$('[data-hide]').click()");await wait(300);
+ await check("state.rows[0].hidden");
+ await run("show(1);openEditor();editor.elements.title.value='Example';editor.elements.body.value='Body';$('footer .primary').click()");
+ await wait(400);await check("state.version===4");
+ await run("show(3);$('main form').elements.percent.value=20;$('main form button').click()");
+ await wait(400);await check("state.ads.percent===20");
+ await visit('');await check("areas[0].items.length===25&&areas[1].items.some(x=>x.title==='Example')&&snapshot.ads.percent===20");
+ await check("prepareImage(areas[0].items[0]).then(()=>file(areas[0].items[0]).size>0)");
+ await visit('admin/');await check("state.log.length===5");
+ await run("openEditor(items[0]);editor.elements.title.value='Edited';$('footer .primary').click()");
+ await wait(350);await check("state.rows[0].title==='Edited'");
+ await run("window.confirm=()=>true;openEditor(items[0]);$('footer .danger').click()");
+ await wait(350);await check("state.rows[0].deleted && items.length===25");
+ }finally{server.kill()}
+}else{
 await size(390);await call('Page.navigate',{url:new URL('../index.html',import.meta.url).href});await wait(650);
 const memeCount=fs.readdirSync(new URL('../../Meme/',import.meta.url)).filter(n=>/\.(jpe?g|webp)$/i.test(n)).length;
 await check(`document.querySelectorAll(".card").length===${memeCount} && [...document.querySelectorAll("img")].every(img=>img.naturalWidth>0)`);
@@ -64,6 +93,7 @@ for(const [width,columns] of [[320,2],[620,3],[768,3],[800,3],[1024,4],[1440,5],
    if(bar&&${width}>=800 && (bar.getBoundingClientRect().left<header.firstElementChild.getBoundingClientRect().right || bar.getBoundingClientRect().right>header.lastElementChild.getBoundingClientRect().left))return false;
    return document.documentElement.scrollWidth<=${width};
  })`);
+}
 }
 console.log(dir);
 await call('Browser.close');ws.close();

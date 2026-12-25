@@ -46,7 +46,7 @@ async function loadTemplates(){
   try{items=parseTemplates(localStorage.getItem(cacheKey)||'')}catch{loadError=true}
  }
  loading=false;
- if(items){areas[1].items=items;all.push(...items)}
+ if(items){original[1]=items;mergeContent()}
  if(a!==1)return;
  if(location.hash.startsWith('#v-'))render();
  else results();
@@ -112,7 +112,7 @@ function packCards(){
  });
 }
 function results(){
- if(a===1&&!areas[1].items.length){$('#list').innerHTML='<div class="empty">'+(loadError?'Không tải được văn mẫu.'+btn('retry','','Thử lại','copy'):'Đang tải văn mẫu…')+'</div>';return}
+ if(a===1&&!original[1].length&&!areas[1].items.length){$('#list').innerHTML='<div class="empty">'+(loadError?'Không tải được văn mẫu.'+btn('retry','','Thử lại','copy'):'Đang tải văn mẫu…')+'</div>';return}
  const items=areas[a].items.filter(x=>(!s.only||saved.has(x.id))&&(s.category==='Tất cả'||s.category===x.cat)&&norm([x.title,x.cat,x.body,x.use].join(' ')).includes(norm(s.query.trim())));
  if(s.only){
    const ids=[...saved];
@@ -144,8 +144,8 @@ function details(x){
  app.innerHTML='<header>'+btn('back','',icon('back')+areas[a].name)+saveBtn(x,true)+'</header><main class="detail">'+
  '<div class="feature '+(text?'reading':'visual')+'">'+(text?'':photo(x))+'<div class="info"><small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
  (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p>'+escapeText(x.body)+'</p>')+
- (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url||'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div>':
- '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+x.use+'</p>'))+
+ (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+escapeText(t)+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url?escapeText(x.url):'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div>':
+ '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+escapeText(x.use)+'</p>'))+
  '</div></div><h2>Có thể bạn thích</h2><div class="'+(text?'templates':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,text?2:5).map(card).join('')+'</div></main>';
  packCards();
 }
@@ -162,7 +162,7 @@ function render(){
   a=current?.a??(route.startsWith('v-')?1:['0','1','2'].includes(route)?Number(route):0);s=states[a];
  }
  if(current)details(current);else listing();
- if(a===1&&!areas[1].items.length&&!loading&&!loadError)loadTemplates();
+ if(a===1&&!original[1].length&&!loading&&!loadError)loadTemplates();
  if(!inLibrary)app.insertAdjacentHTML('beforeend','<nav>'+areas.map((t,i)=>btn('tab',i,icon(t.icon)+t.name,i===a?'on':'',i===a?'aria-current="page"':'')).join('')+'</nav>');
  scrollTo(0,current?0:s.y);
 }
@@ -214,12 +214,14 @@ app.onclick=async e=>{
  if(window.deviceServices)window.trialAds?.action(x.a,'copy');
  break;
  case 'download':
+ await prepareImage(x);
  if(window.deviceServices){
   if(await window.deviceServices.download(x))window.trialAds?.action(x.a,'download');
  }
  else download(file(x));
  break;
  case 'share':{
+ if(x.a===0)await prepareImage(x);
  if(window.deviceServices){await window.deviceServices.share(x);break}
  const data=a===1?{text:x.body}:{files:[file(x)]};
  if(navigator.share&&(!data.files||navigator.canShare?.(data)))await navigator.share(data);
@@ -228,5 +230,51 @@ app.onclick=async e=>{
  }
  }catch(error){if(error.name!=='AbortError')notify('Chưa thực hiện được. Vui lòng thử lại.')}
 };
-render();
 
+const original=areas.map(area=>area.items.slice());
+const contentEndpoint=location.hostname==='127.0.0.1' && location.protocol==='http:'?'/content':
+ window.cmsConfig?.url?window.cmsConfig.url+'/functions/v1/content':'';
+let snapshot={version:-1,rows:[]};
+function mergeContent(){
+ const map=new Map(original.flat().map(x=>[x.id,x]));
+ for(const row of snapshot.rows){
+  if(row.hidden){map.delete(row.id);continue}
+  const base=map.get(row.id);
+  if(!base&&!row.src&&row.a!==1)continue;
+  const x={...base,...row,src:row.src||base?.src};
+  if(row.src){
+   x.filename=row.src.split('/').pop();
+   delete x.blob;
+  }
+  map.set(x.id,x);
+ }
+ all.splice(0,all.length,...map.values());
+ areas.forEach((area,n)=>area.items=all.filter(x=>x.a===n).sort((l,r)=>(r.priority||0)-(l.priority||0)));
+ window.trialAds?.configure?.(snapshot.ads);
+}
+async function prepareImage(x){
+ if(x.blob)return;
+ const response=await fetch(x.src);
+ if(!response.ok)throw Error('Image unavailable');
+ x.blob=await response.blob();
+}
+async function syncContent(){
+ try{
+  const res=await fetch(contentEndpoint,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(!res.ok)return;
+  const data=await res.json();
+  if(data.version<=snapshot.version)return;
+  snapshot=data;mergeContent();
+  const pos=scrollY;
+  render();scrollTo(0,pos);
+  localStorage.setItem('cms:'+contentEndpoint,JSON.stringify(data));
+ }catch{}
+}
+if(contentEndpoint){
+ if(contentEndpoint==='/content')new BroadcastChannel('cms').onmessage=syncContent;
+ try{const cached=JSON.parse(localStorage.getItem('cms:'+contentEndpoint));if(cached){snapshot=cached;mergeContent()}}catch{}
+ syncContent();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncContent()});
+ setInterval(()=>{if(!document.hidden)syncContent()},300000);
+}
+render();

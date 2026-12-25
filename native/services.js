@@ -7,7 +7,12 @@
   async function writeImage(item, directory) {
     return Filesystem.writeFile({
       directory, path: 'Ditmememe/' + item.filename,
-      recursive: true, data: images.memes[item.filename].split(',')[1]
+      recursive: true, data: await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result.split(',')[1]);
+        reader.onerror=reject;
+        reader.readAsDataURL(item.blob);
+      })
     });
   }
   async function share(item) {
