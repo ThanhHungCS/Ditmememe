@@ -134,9 +134,9 @@ public class StartAds extends Plugin {
             String kind=call.getString("kind","");
             if(!kind.equals("save")&&!kind.equals(tab==0?"download":"copy"))return;
             android.content.SharedPreferences prefs=getContext().getSharedPreferences("startads",0);
-            if(System.currentTimeMillis()-prefs.getLong(LAST,0)<180000)return;
+            if(System.currentTimeMillis()-prefs.getLong(LAST,0)<1000L*Math.max(0,call.getInt("seconds",180)))return;
             if(!inter.isReady()){preload();return;}
-            if(Math.random()>=0.35)return;
+            if(Math.random()>=call.getInt("percent",35)/100.0)return;
             showing=true;
             boolean ok=inter.showAd(new AdDisplayListener(){
                 public void adDisplayed(Ad ad){prefs.edit().putLong(LAST,System.currentTimeMillis()).apply();}

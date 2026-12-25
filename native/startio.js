@@ -1,6 +1,7 @@
 (() => {
   const sdk=window.Capacitor?.Plugins?.StartAds;
   if(!sdk || !window.Capacitor.isNativePlatform())return;
+  let policy={enabled:true,percent:35,seconds:180};
   let version=0, timer,ro,area=-1;
   function clear(){
     version++;
@@ -11,7 +12,7 @@
   }
   function feed(tab,library,list){
     clear();
-    if(tab!==0&&tab!==1)return;
+    if(!policy.enabled||tab!==0&&tab!==1)return;
     area=tab;
     sdk.status().then(result=>{
       if(!result?.full || token!==version || library || document.querySelector('#adcheck'))return;
@@ -62,8 +63,9 @@
     },300);
   }
   window.trialAds={clear,feed,
-    detail(tab){clear();if(tab!==2){area=tab;sdk.screen({tab,count:0}).catch(()=>{})}},
-    action(tab,kind){if(tab===area&&tab!==2)sdk.action({tab,kind}).catch(()=>{})}
+    configure(value){if(value)policy=value},
+    detail(tab){clear();if(policy.enabled&&tab!==2){area=tab;sdk.screen({tab,count:0}).catch(()=>{})}},
+    action(tab,kind){if(tab===area&&tab!==2)sdk.action({tab,kind,percent:policy.percent,seconds:policy.seconds}).catch(()=>{})}
   };
 })();
 
