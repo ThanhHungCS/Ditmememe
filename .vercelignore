@@ -1,0 +1,8 @@
+admin/
+supabase/
+.cms/
+native/
+mobile/
+*.md
+*.mjs
+.env*

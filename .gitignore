@@ -1,0 +1,5 @@
+/.cms/
+/admin/base.js
+.env*
+/admin/config.js
+!/admin/config.example.js
