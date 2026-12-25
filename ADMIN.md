@@ -38,3 +38,5 @@ Chạy supabase/products.sql một lần sau members.sql khi tạo môi trườn
 - `node mobile/test.mjs` kiểm tra web trên Chrome.
 - `node mobile/test.mjs --admin` chạy thử bằng thư mục tạm và cổng 4179.
 - `node supabase/test-members.mjs` dùng @electric-sql/pglite để kiểm thử giao dịch trong cơ sở dữ liệu tạm. Có thể đặt PGLITE_PATH tới thư mục gói nếu cài bên ngoài repo.
+
+Từ 1.6.2, chạy supabase/guest-products.sql sau products.sql với cùng cấu hình. Khách dùng Hàng ngon → + Đăng sản phẩm, tối đa 10 bài mỗi giờ theo mã băm IP. Bài khách cần duyệt và không cộng điểm. Bài thành viên vẫn nhận 10 điểm khi duyệt.

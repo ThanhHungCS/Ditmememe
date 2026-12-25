@@ -51,7 +51,7 @@ async function reviewQueue(version){
   for(const post of posts){
    const row=document.createElement('article');
    row.style.display='block';
-   row.innerHTML='<small>'+names[post.kind]+' · @'+esc(post.username)+' · '+new Date(post.created).toLocaleString('vi-VN')+'</small><h3 style="overflow-wrap:anywhere">'+esc(post.title)+'</h3><p style="white-space:pre-wrap">'+esc(post.body)+'</p><footer><button class="danger">Từ chối</button><button class="primary">Duyệt · +10 điểm</button></footer>';
+   row.innerHTML='<small>'+names[post.kind]+' · '+(post.guest?'Khách':'@'+esc(post.username))+' · '+new Date(post.created).toLocaleString('vi-VN')+'</small><h3 style="overflow-wrap:anywhere">'+esc(post.title)+'</h3><p style="white-space:pre-wrap">'+esc(post.body)+'</p><footer><button class="danger">Từ chối</button><button class="primary">'+(post.guest?'Duyệt':'Duyệt · +10 điểm')+'</button></footer>';
    main.append(row);
    if(post.kind===2){
     const link=document.createElement('a');
@@ -77,12 +77,12 @@ async function reviewQueue(version){
     }).catch(e=>img.alt=e.message);
    }
    buttons.forEach((button,i)=>button.onclick=async()=>{
-    if(!confirm((i?'Đăng bài và cộng 10 điểm cho người gửi?':'Từ chối bài này?')))return;
+    if(!confirm((i?(post.guest?'Đăng sản phẩm của khách?':'Đăng bài và cộng 10 điểm cho người gửi?'):'Từ chối bài này?')))return;
     buttons.forEach(b=>b.disabled=true);
     try{
      await moderation({op:'review',id:post.id,decision:i?'approve':'reject'});
      state=await api({op:'list'});
-     statusText(i?'Đã đăng bài và cộng 10 điểm.':'Đã từ chối bài.');
+     statusText(i?(post.guest?'Đã đăng sản phẩm của khách.':'Đã đăng bài và cộng 10 điểm.'):'Đã từ chối bài.');
     }catch(e){statusText(e.message)}
     if(version===queueVersion)show(5);
    });

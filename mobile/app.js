@@ -192,10 +192,7 @@ function download(f){
 app.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const {do:action,id}=b.dataset,x=all.find(t=>t.id===id);
- if(action==='product'){
-  if(!profile&&session)await refreshProfile();
-  return profile?panel('product'):panel('login','Đăng nhập để gửi sản phẩm của bạn.');
- }
+ if(action==='product')return panel('product');
  if(action==='account'||(!profile&&['only','save'].includes(action))){
   if(session)await refreshProfile();
   if(action==='account'||!profile)return panel();

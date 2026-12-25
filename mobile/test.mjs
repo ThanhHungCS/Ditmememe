@@ -65,7 +65,9 @@ await check(`$('input').value='meo';$('input').oninput({target:$('input')});docu
 await run(`$('input').value='';$('input').oninput({target:$('input')})`);
 await check(`$('.save').click();accountBox.open&&!saved.size&&!!$('#member [name=identity]')`);
 await check(`$('#member [data-page=signup]').click();!!$('#member [name=username]')`);
-await run(`accountBox.close()`);
+await run("accountBox.close();go(2)");await wait(120);
+await check(`$('[data-do=product]').click();accountBox.open&&!!$('#member [name=product_url]')&&!$('#member [name=password]')`);
+await run("accountBox.close();go(0)");
 // Keep repeatable UI tests independent of production accounts.
 await call('Page.enable');
 await call('Page.addScriptToEvaluateOnNewDocument',{source:`
@@ -87,7 +89,7 @@ await run(`$('.avatar').click()`);await wait(120);
 await check(`accountBox.open&&accountBox.textContent.includes('@tester')`);
 await run(`$('#member [data-page=rename]').click();$('#member input').value='tester2';$('#member .submit').click()`);await wait(120);
 await check(`accountBox.textContent.includes('@tester2')`);
-for(const kind of ['meme','text','product']){
+for(const kind of ['meme','text']){
  await run(`$('#member [data-page=${kind}]').click();
  $('#member [name=title]').value='Ví dụ';
  $('#member textarea').value='Nội dung';

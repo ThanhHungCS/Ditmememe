@@ -1,7 +1,7 @@
 import {imageName} from './supabase/functions/content/model.mjs';
 import './admin/public.js';
 const {url,key}=globalThis.cmsConfig;
-const messages={rename_limit:'Chỉ được đổi tên 2 lần trong 30 ngày.',save_limit:'Đã đủ 10 mục. Hãy bỏ lưu một mục trước.',pending_limit:'Bạn đang có 10 bài chờ duyệt.',need_name:'Hãy đặt tên người dùng trước.',already_reviewed:'Bài đã được xử lý.'};
+const messages={guest_limit:'Đã đạt giới hạn 10 sản phẩm mỗi giờ. Vui lòng thử lại sau.',rename_limit:'Chỉ được đổi tên 2 lần trong 30 ngày.',save_limit:'Đã đủ 10 mục. Hãy bỏ lưu một mục trước.',pending_limit:'Bạn đang có 10 bài chờ duyệt.',need_name:'Hãy đặt tên người dùng trước.',already_reviewed:'Bài đã được xử lý.'};
 export async function members(req,env){
  const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'no-store'};
  const send=(v,status=200)=>Response.json(v,{status,headers:cors});
@@ -31,7 +31,8 @@ export async function members(req,env){
    if(account.username?.toLowerCase()!==data.username.toLowerCase())return fail('Vui lòng đăng nhập bằng email.');
    return send(session);
   }
-  if(!authorization?.startsWith('Bearer '))return fail('Cần đăng nhập.',401);
+  const guest=!authorization&&form&&op==='submit'&&data.kind==='2';
+  if(!guest&&!authorization?.startsWith('Bearer '))return fail('Cần đăng nhập.',401);
   if(['me','rename','bookmark','queue'].includes(op)){
    if(op==='bookmark'&&(![0,1,2].includes(data.kind)||typeof data.save!=='boolean'||typeof data.item!=='string'||
      !(data.item.startsWith('cms-')||data.item.startsWith(['m-','v-','2-'][data.kind])||(data.kind===2&&data.item==='keyboard-rainbow'))))return fail('Mục không hợp lệ.');
@@ -45,12 +46,21 @@ export async function members(req,env){
    let photo=null;
    if(kind!==1){
     if(!(data.photo instanceof File))return fail('Hãy chọn ảnh.');
-    await rpc({op:'me'});
+    if(!guest)await rpc({op:'me'});
     const bytes=new Uint8Array(await data.photo.arrayBuffer());
     try{photo=imageName(bytes)}catch(e){return fail(e.message)}
     await env.IMAGES.put('pending/'+photo,bytes,{httpMetadata:{contentType:'image/'+photo.split('.').pop().replace('jpg','jpeg')}});
    }
-   try{return send(await rpc({op,kind,photo,product_url,title:data.title,body:data.body}))}
+   try{
+    const payload={op,kind,photo,product_url,title:data.title,body:data.body};
+    if(guest){
+     const source=env.MEMBER_GATE+':guest:'+req.headers.get('CF-Connecting-IP');
+     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+     payload.guest_key=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+     payload.op='guest_product';
+    }
+    return send(await rpc(payload));
+   }
    catch(e){if(photo&&e.status===400)await env.IMAGES.delete('pending/'+photo);throw e}
   }
   if(op==='preview'||op==='review'){
