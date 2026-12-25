@@ -122,6 +122,7 @@ function results(){
  if(s.order==='new')items.reverse();
  $('#list').innerHTML=items.length?items.map(card).join(''):'<div class="empty"><h2>'+(s.only&&!areas[a].items.some(x=>saved.has(x.id))?'Chưa có mục nào':'Không tìm thấy kết quả')+'</h2>'+btn('reset','','Xem tất cả','copy')+'</div>';
  $('#list').className=items.length?(a===1?'templates':'grid'):'';
+ window.trialAds?.feed(a,s.only||inLibrary,$('#list'));
  packCards();
 }
 function listing(){
@@ -138,6 +139,7 @@ function listing(){
  results();$('.filters .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
 }
 function details(x){
+ window.trialAds?.detail(x.a);
  const shop=a===2,text=a===1;
  app.innerHTML='<header>'+btn('back','',icon('back')+areas[a].name)+saveBtn(x,true)+'</header><main class="detail">'+
  '<div class="feature '+(text?'reading':'visual')+'">'+(text?'':photo(x))+'<div class="info"><small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
@@ -149,6 +151,7 @@ function details(x){
 }
 history.scrollRestoration='manual';
 function render(){
+ window.trialAds?.clear();
  const route=location.hash.slice(1);
  current=all.find(x=>x.id===route);
  inLibrary=route==='saved';
@@ -202,10 +205,22 @@ app.onclick=async e=>{
  if(had)saved.delete(id);else saved.add(id);
  notify(had?'Đã bỏ lưu':a===2?'Đã thêm vào yêu thích':'Đã lưu '+areas[a].name);
  try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{notify('Chỉ lưu được trong phiên này')}
- if(current)details(current);else results();break}
- case 'copy':await copy(x.body);break;
- case 'download':download(file(x));break;
+ if(current)details(current);else results();
+ if(!had&&a!==2)window.trialAds?.action(a,'save');
+ break}
+ case 'copy':
+ if(window.deviceServices){await window.deviceServices.copy(x.body);notify('Đã sao chép')}
+ else await copy(x.body);
+ if(window.deviceServices)window.trialAds?.action(x.a,'copy');
+ break;
+ case 'download':
+ if(window.deviceServices){
+  if(await window.deviceServices.download(x))window.trialAds?.action(x.a,'download');
+ }
+ else download(file(x));
+ break;
  case 'share':{
+ if(window.deviceServices){await window.deviceServices.share(x);break}
  const data=a===1?{text:x.body}:{files:[file(x)]};
  if(navigator.share&&(!data.files||navigator.canShare?.(data)))await navigator.share(data);
  else if(data.files){download(data.files[0]);notify('Đã tải ảnh để bạn chia sẻ')}else await copy(x.body);
@@ -214,3 +229,4 @@ app.onclick=async e=>{
  }catch(error){if(error.name!=='AbortError')notify('Chưa thực hiện được. Vui lòng thử lại.')}
 };
 render();
+

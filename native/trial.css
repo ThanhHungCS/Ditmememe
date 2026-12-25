@@ -1,0 +1,13 @@
+.trial-card{display:block;background:#eff6ff;border-radius:16px;overflow:hidden;padding:14px;color:#182c54;align-self:start}
+.trial-card small{color:#355482;font-size:12px;font-weight:600}
+.trial-art{margin:12px 0;display:grid;place-items:center;background:radial-gradient(circle,#fff7e3 32%,#ffdfa7 33%,#ffd19a 75%);height:110px;border-radius:12px;font-size:56px}
+.trial-card p{font-size:14px;margin:6px 0}
+.grid .trial-card{padding:0 12px}
+.grid .trial-card small{display:block;padding-top:14px}
+.grid .trial-card p{padding-bottom:12px;margin-bottom:0}
+.grid .trial-card h3{padding:0}
+.trial-dialog{padding:12px;border-radius:20px}
+.trial-dialog::backdrop{background:#091526a8}
+.trial-dialog button{margin-left:auto;min-height:44px;padding:0 12px;color:#164db2;font-weight:bold}
+.trial-dialog .trial-art{height:clamp(120px,32vh,300px);font-size:78px}
+.trial-dialog h3{font-size:22px}

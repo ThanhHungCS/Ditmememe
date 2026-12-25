@@ -26,7 +26,7 @@ const areas = [
  ["Thấy gì không?","Hài hước","","Khi muốn chỉ cho bạn thân một ví dụ khó đỡ.","images (9).jpg"]
  ]},
  {name:'Văn mẫu',icon:'file',placeholder:'Tìm văn mẫu, tình huống…',rows:[]},
- {name:'Affiliate',icon:'bag',placeholder:'Tìm sản phẩm trên Affiliate…',rows:[
+ {name:'Hàng ngon',icon:'bag',placeholder:'Tìm sản phẩm…',rows:[
  ['Bàn phím cơ xanh trắng','Máy tính','Bàn phím nhỏ gọn cho góc làm việc.','Phím phối hai màu|Bố cục không có cụm phím số'],
  ['Chuột không dây','Máy tính','Chuột trắng dáng thấp cho bàn làm việc nhỏ.','Kiểu dáng tối giản|Dễ mang theo'],
  ['Tai nghe chụp tai','Âm thanh','Tai nghe màu đen với đệm ôm tai.','Đệm đầu mềm|Vành tai lớn'],

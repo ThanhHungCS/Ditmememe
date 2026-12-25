@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ditmememe</string>
+    <string name="title_activity_main">Ditmememe</string>
+    <string name="package_name">com.ditmememe.app</string>
+    <string name="custom_url_scheme">com.ditmememe.app</string>
+</resources>
