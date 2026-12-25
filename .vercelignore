@@ -6,3 +6,7 @@ mobile/
 *.md
 *.mjs
 .env*
+.admin-dist/
+.wrangler/
+wrangler.jsonc
+Mo-Admin.cmd

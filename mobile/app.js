@@ -76,7 +76,7 @@ for(const item of areas[2].items){
  if(item.image)item.src=URL.createObjectURL(asset(images[item.image]));
 }
 function photo(x,preview=false){
- if(x.src)return '<img class="picture" src="'+x.src+'" alt="'+escapeText(x.title)+'">';
+ if(x.src)return '<img class="picture" src="'+escapeText(x.src)+'" alt="'+escapeText(x.title)+'">';
  const i=x.i,col=i%2,row=Math.floor(i/2);
  // Product photo bounds in the 1774 × 887 design sheet, excluding labels.
  const ratio=preview?[1.29,.94,.91,1.28,1.19,.97][i]:1;
@@ -87,7 +87,7 @@ function photo(x,preview=false){
  const pos=(cx-w/2)/(width-w)*100+'% '+(cy-h/2)/(height-h)*100+'%';
  return '<span class="picture" role="img" aria-label="'+escapeText(x.title)+'" style="aspect-ratio:'+ratio+';background-image:var(--img1);background-size:'+width/w*100+'% '+height/h*100+'%;background-position:'+pos+'"></span>';
 }
-const btn=(action,id,content,cls='',extra='')=>'<button class="'+cls+'" data-do="'+action+'" data-id="'+id+'" '+extra+'>'+content+'</button>';
+const btn=(action,id,content,cls='',extra='')=>'<button class="'+cls+'" data-do="'+action+'" data-id="'+escapeText(String(id))+'" '+extra+'>'+content+'</button>';
 function saveBtn(x,full=false){
  const yes=saved.has(x.id),label=yes?'Bỏ lưu':a===2?'Yêu thích':'Lưu';
  return btn('save',x.id,icon(a===2?'heart':'save')+(full?label:''),'save '+(yes?'on ':'')+(a===2?'heart':''),'aria-label="'+label+' '+escapeText(x.title)+'" aria-pressed="'+yes+'"');
@@ -233,7 +233,7 @@ app.onclick=async e=>{
 
 const original=areas.map(area=>area.items.slice());
 const contentEndpoint=location.hostname==='127.0.0.1' && location.protocol==='http:'?'/content':
- window.cmsConfig?.url?window.cmsConfig.url+'/functions/v1/content':'';
+ window.cmsConfig?.url?window.cmsConfig.url+'/rest/v1/rpc/feed':'';
 let snapshot={version:-1,rows:[]};
 function mergeContent(){
  const map=new Map(original.flat().map(x=>[x.id,x]));
@@ -260,10 +260,11 @@ async function prepareImage(x){
 }
 async function syncContent(){
  try{
-  const res=await fetch(contentEndpoint,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  const res=await fetch(contentEndpoint,{headers:contentEndpoint==='/content'?{}:{apikey:window.cmsConfig.key},cache:'no-store',signal:AbortSignal.timeout(8000)});
   if(!res.ok)return;
   const data=await res.json();
-  if(data.version<=snapshot.version)return;
+  if(!Number.isSafeInteger(data.version)||data.version<=snapshot.version||!Array.isArray(data.rows))return;
+  if(data.rows.some(row=>row.url&&!/^https:\/\/(s\.)?shopee\.vn\//i.test(row.url)))return;
   snapshot=data;mergeContent();
   const pos=scrollY;
   render();scrollTo(0,pos);

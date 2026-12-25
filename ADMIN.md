@@ -11,16 +11,15 @@ Mở Mo-Admin.cmd trên Windows có Node.js 24 và giữ cửa sổ đó mở. N
 - Văn mẫu cũ tiếp tục tải từ nguồn ngoài. Nếu nguồn đó lỗi, bài mới trong hệ thống quản trị vẫn hoạt động. Chỉ đăng nội dung có quyền sử dụng.
 - Cài đặt quảng cáo dành cho bản Android đã kết nối máy chủ. Web thử nghiệm không phát quảng cáo Start.io.
 
-## Khi triển khai trực tuyến
+## Đồng bộ trực tuyến
 
-1. Tạo dự án Supabase, chạy `supabase/schema.sql` trong SQL Editor. Tạo một người dùng email đã xác nhận trong Auth, lưu UUID cho ADMIN_UID. Tắt tự đăng ký nếu không dùng.
-2. Tạo bucket R2 lưu ảnh công khai. Đặt CORS cho GET từ trang web, trang quản trị, https://localhost và capacitor://localhost. Dùng tên miền ảnh riêng khi phát hành. Tạo khóa đọc ghi chỉ cho bucket này.
-3. Đặt các biến bí mật trong Supabase Edge Functions gồm ADMIN_UID, R2_ACCOUNT_ID, R2_KEY_ID, R2_SECRET, R2_BUCKET, R2_PUBLIC_URL (URL HTTPS công khai của bucket). Không ghi khóa bí mật vào app hoặc Git.
-4. Dùng Supabase CLI đã đăng nhập, chạy `supabase functions deploy content --project-ref PROJECT_REF --no-verify-jwt`. Hàm cho phép GET công khai. Mọi POST đều kiểm tra phiên Auth và UUID quản trị ở trong hàm. Kiểm tra GET chỉ trả bài công khai, POST thiếu token phải trả 401.
-5. Sao chép admin/config.example.js thành admin/config.js, đặt url là URL gốc dự án Supabase không có dấu / cuối và key là publishable key. Chạy `node mobile/build.mjs` với thư mục Meme ở cạnh thư mục repo, rồi tải riêng thư mục admin đã tạo đủ base.js và config.js lên Cloudflare Pages. Không đặt khóa service role ở đây.
-6. Đăng nhập, thử tạo và ẩn bài trên môi trường thử. Dữ liệu local tách riêng, chưa tự chuyển lên cloud. Cần tải lại ảnh và tạo lại bài muốn phát hành. Không chép địa chỉ 127.0.0.1 vào dữ liệu cloud.
-7. Khi sẵn sàng, cập nhật index.html vào cùng dự án Vercel. Trong native, chạy `node prepare.mjs`, `node node_modules/@capacitor/cli/bin/capacitor copy android` rồi build lại ứng dụng. Với iOS dùng copy ios và Xcode trên macOS. Bản đã cài cũ cần cập nhật một lần. Sau đó app tải nội dung khi mở, khi quay lại và mỗi 5 phút khi đang hiển thị. Bản lưu gần nhất hỗ trợ khi mất mạng, ảnh từ xa vẫn cần mạng nếu chưa được trình duyệt lưu.
-8. Theo dõi hạn mức dịch vụ và điều khoản dùng cho nội dung thương mại trước khi phát hành. Bản đầu lưu toàn bộ thay đổi trong một tài liệu JSON có kiểm tra phiên bản. Khi kho lớn nên chuyển sang phân trang và lưu từng bài riêng.
+Admin chạy trên Cloudflare Workers tại https://ditmememe-admin.npthungit1609.workers.dev/. Mở đúng địa chỉ này để thay đổi nội dung trực tuyến. Mo-Admin.cmd chỉ thay đổi kho trên máy. Sau khi lưu trực tuyến, tải lại web hoặc chuyển ứng dụng Android 1.5 sang nền rồi mở lại để nhận thay đổi. Ứng dụng đang mở kiểm tra mỗi 5 phút.
+
+Supabase Auth xác thực người dùng. Chính sách cms_owner giới hạn quyền đọc và ghi bảng cms theo UUID. Worker dùng phiên của người đăng nhập và binding IMAGES tới bucket R2 riêng ditmememe-images. Ảnh có đường dẫn công khai, ẩn bài không thu hồi liên kết ảnh. Web và Android đọc hàm feed, chỉ nhận các thay đổi công khai so với nội dung đóng gói. Văn mẫu cũ vẫn cần nguồn bên ngoài.
+
+Khi tạo môi trường mới, chạy supabase/schema.sql, tạo tài khoản Auth rồi điền UUID vào hai vị trí OWNER_UUID trong supabase/feed.sql trước khi chạy tệp này. Cập nhật URL và publishable key trong admin/public.js. Không dùng khóa bí mật. Edge Function cũ không cần triển khai.
+
+Chạy node mobile/build.mjs với thư mục Meme bên cạnh repo. Lệnh tạo index.html và .admin-dist. Dùng wrangler deploy cho Admin, triển khai index.html qua nhánh main cho web. Trong native chạy node prepare.mjs rồi node node_modules/@capacitor/cli/bin/capacitor copy android trước khi build APK. Không cần build lại khi chỉ thay đổi nội dung.
 
 ## Kiểm thử trên Windows
 

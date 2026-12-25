@@ -7,7 +7,7 @@ const updates=local?new BroadcastChannel('cms'):null;
 let token='',state,tab=0,items=[],templatesLoaded=false;
 async function api(data){
  const upload=data instanceof File;
- const response=await fetch(local?'/content':url+'/functions/v1/content',{
+ const response=await fetch('/content',{
   method:'POST',headers:{'X-Admin':'1','Content-Type':upload?'application/octet-stream':'application/json',
    ...(local?{}:{Authorization:'Bearer '+token,apikey:key})},
   body:upload?data:JSON.stringify({...data,version:state?.version})

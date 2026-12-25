@@ -3,3 +3,5 @@
 .env*
 /admin/config.js
 !/admin/config.example.js
+/.wrangler/
+/.admin-dist/
