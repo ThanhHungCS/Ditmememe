@@ -29,6 +29,10 @@ Trong Admin online, mở **Duyệt bài**. Bài chờ duyệt không xuất hi�
 
 Khi thiết lập môi trường khác, cấu hình bí mật MEMBER_GATE trong Wrangler, thay mã băm SHA-256 tương ứng và UUID quản trị trong supabase/members.sql rồi chạy một lần sau schema.sql và feed.sql. Không ghi bí mật vào repo. Đổi URL Worker trong SQL và mobile/account.js. Các tệp ảnh chờ kiểm duyệt nằm trong thư mục pending của bucket riêng. Giữ bucket ở chế độ riêng tư.
 
+### Sản phẩm do thành viên gửi từ bản 1.6.1
+
+Chạy supabase/products.sql một lần sau members.sql khi tạo môi trường mới. Dùng cùng UUID quản trị, mã băm MEMBER_GATE và tên miền Worker cho cả hai tệp. Trong Hàng ngon, thành viên chọn **+ Đăng sản phẩm**, thêm tên, ảnh và link Shopee của mình. Kiểm tra đích đến của link trong **Duyệt bài** trước khi đăng. Nút **Mua ngay** giữ nguyên link người gửi. Mỗi bài được duyệt cộng 10 điểm.
+
 ## Kiểm thử trên Windows
 
 - `node mobile/test.mjs` kiểm tra web trên Chrome.

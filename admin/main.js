@@ -53,6 +53,15 @@ async function reviewQueue(version){
    row.style.display='block';
    row.innerHTML='<small>'+names[post.kind]+' · @'+esc(post.username)+' · '+new Date(post.created).toLocaleString('vi-VN')+'</small><h3 style="overflow-wrap:anywhere">'+esc(post.title)+'</h3><p style="white-space:pre-wrap">'+esc(post.body)+'</p><footer><button class="danger">Từ chối</button><button class="primary">Duyệt · +10 điểm</button></footer>';
    main.append(row);
+   if(post.kind===2){
+    const link=document.createElement('a');
+    link.textContent=post.product_url;
+    link.href=post.product_url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.style.overflowWrap='anywhere';
+    row.querySelector('footer').before(link);
+   }
    const buttons=row.querySelectorAll('button');
    if(post.photo){
     buttons[1].disabled=true;

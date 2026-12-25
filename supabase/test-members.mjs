@@ -25,12 +25,19 @@ await assert.rejects(api('bookmark',{kind:1,item:'v-10',save:true}),/save_limit/
 await api('submit',{kind:0,title:'Meme',body:'',photo:randomUUID()+'.png'});
 await api('submit',{kind:1,title:'Text',body:'Example'});
 await api('submit',{kind:1,title:'Reject',body:'Example'});
+await db.exec(sql('products').replace(/[0-9a-f]{64}/,createHash('sha256').update('fixture').digest('hex')));
+const product={kind:2,title:'Hàng ngon',body:'',photo:randomUUID()+'.jpg',product_url:'https://s.shopee.vn/abc?ref=123&src=nguoigui'};
+await assert.rejects(api('submit',{...product,product_url:'https://shopee.vn.invalid/abc'}),/valid_product/);
+await assert.rejects(api('submit',{...product,photo:null}),/valid_media/);
+await api('submit',product);
+assert.equal((await db.query('select public.feed() as result')).rows[0].result.rows.length,0);
 assert.equal((await api('me')).points,0);
 await assert.rejects(api('queue'),/Forbidden/);
 await as(admin);
 assert.equal((await api('me')).saved.length,0);
 const posts=await api('queue');
-assert.equal(posts.length,3);
+assert.equal(posts.length,4);
+assert.equal(posts.find(x=>x.kind===2).product_url,product.product_url);
 for(const {id,title} of posts){
  const decision=title==='Reject'?'reject':'approve';
  await api('review',{id,decision});
@@ -38,10 +45,11 @@ for(const {id,title} of posts){
 }
 await as(member);
 const me=await api('me');
-assert.equal(me.points,20);
+assert.equal(me.points,30);
 assert.equal(me.posts.filter(p=>p.status==='rejected').length,1);
 const feed=(await db.query('select public.feed() as result')).rows[0].result;
-assert.equal(feed.rows.length,2);
-assert.equal(feed.version,2);
+assert.equal(feed.rows.length,3);
+assert.equal(feed.rows.find(x=>x.a===2).url,product.product_url);
+assert.equal(feed.version,3);
 console.log('OK: username, isolation, limits, moderation, rewards, public feed');
 await db.close();

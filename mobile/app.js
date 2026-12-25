@@ -140,7 +140,7 @@ function listing(){
  '<header><h1>'+area.name+'</h1>'+btn('only','',icon(a===2?'heart':'save')+fav(),s.only?'on':'','aria-pressed="'+s.only+'"')+btn('account','',accountIcon(),'avatar','aria-label="Tài khoản"')+'</header>';
  app.innerHTML=heading+
  '<label class="search">'+icon('search')+'<input type="search" aria-label="'+area.placeholder+'" placeholder="'+area.placeholder+'"></label>'+
- (a===1?'':'<div class="filters">'+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',escapeText(k),escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>')+
+ (a===1?'':'<div class="filters">'+(a===2&&!s.only?btn('product','','+ Đăng sản phẩm','product-entry'):'')+['Tất cả',...new Set(area.items.map(x=>x.cat))].map(k=>btn('filter',k,escapeText(k),s.category===k?'on':'','aria-pressed="'+(s.category===k)+'"')).join('')+'</div>')+
  '<main id="list"></main>';
  $('input').value=s.query;$('input').oninput=e=>{s.query=e.target.value;results()};
  results();$('.filters .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -151,7 +151,7 @@ function details(x){
  app.innerHTML='<header>'+btn('back','',icon('back')+areas[a].name)+saveBtn(x,true)+'</header><main class="detail">'+
  '<div class="feature '+(text?'reading':'visual')+'">'+(text?'':photo(x))+'<div class="info"><small>'+escapeText(x.cat)+'</small><h1>'+escapeText(x.title)+'</h1>'+
  (text?'<blockquote>'+escapeText(x.body)+'</blockquote>':'<p>'+escapeText(x.body)+'</p>')+
- (shop?'<ul>'+x.use.split('|').map(t=>'<li>'+escapeText(t)+'</li>').join('')+'</ul><div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url?escapeText(x.url):'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div>':
+ (shop?(x.use?'<ul>'+x.use.split('|').map(t=>'<li>'+escapeText(t)+'</li>').join('')+'</ul>':'')+'<div class="actions"><a class="primary" target="_blank" rel="noopener noreferrer sponsored" href="'+(x.url?escapeText(x.url):'https://shopee.vn/search?keyword='+encodeURIComponent(x.title))+'">Mua ngay</a></div>':
  '<div class="actions">'+btn(text?'copy':'download',x.id,icon(text?'copy':'download')+(text?'Sao chép':'Tải xuống'),'primary')+btn('share',x.id,icon('share')+'Chia sẻ')+'</div>'+(text?'':'<h2>Tình huống sử dụng</h2><p>'+escapeText(x.use)+'</p>'))+
  '</div></div><h2>Có thể bạn thích</h2><div class="'+(text?'templates':'grid')+'">'+areas[a].items.filter(t=>t!==x).sort((l,r)=>Number(r.cat===x.cat)-Number(l.cat===x.cat)).slice(0,text?2:5).map(card).join('')+'</div></main>';
  packCards();
@@ -192,6 +192,10 @@ function download(f){
 app.onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const {do:action,id}=b.dataset,x=all.find(t=>t.id===id);
+ if(action==='product'){
+  if(!profile&&session)await refreshProfile();
+  return profile?panel('product'):panel('login','Đăng nhập để gửi sản phẩm của bạn.');
+ }
  if(action==='account'||(!profile&&['only','save'].includes(action))){
   if(session)await refreshProfile();
   if(action==='account'||!profile)return panel();

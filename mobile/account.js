@@ -76,14 +76,15 @@ function panel(page=profile?'profile':'login',message=''){
   title=profile.username?'@'+escapeText(profile.username):'Tài khoản';
   content='<small>'+escapeText(session.email)+'</small><div class="balance">'+profile.points+' điểm</div>'+
    (legacy.length?option('import','Nhập mục đã lưu trước đây trên máy'):'')+
-   option('meme','+ Đóng góp meme')+option('text','+ Đóng góp văn mẫu')+option('rename','Đổi tên người dùng')+
+   option('meme','+ Đóng góp meme')+option('text','+ Đóng góp văn mẫu')+option('product','+ Đăng sản phẩm Hàng ngon')+option('rename','Đổi tên người dùng')+
    '<h3>Đóng góp gần đây</h3>'+(profile.posts.map(p=>'<p>'+escapeText(p.title)+'<small>'+({pending:'Chờ duyệt',rejected:'Không được duyệt',approved:'Đã duyệt · +'+p.reward+' điểm'})[p.status]+'</small></p>').join('')||'<small>Chưa có bài đóng góp.</small>')+option('logout','Đăng xuất');
  }else if(page==='rename'){
   title='Đổi tên người dùng';content=usernameField+'<small>Tối đa 2 lần trong 30 ngày.</small>';submit='Lưu tên mới';
- }else if(page==='meme'||page==='text'){
-  const image=page==='meme';
-  title=image?'Đóng góp meme':'Đóng góp văn mẫu';
-  content='<small>Bạn nhận 10 điểm khi bài được duyệt và đăng.</small><label>Tiêu đề<input name="title" required maxlength="160"></label>'+
+ }else if(['meme','text','product'].includes(page)){
+  const product=page==='product',image=page!=='text';
+  title=product?'Đăng sản phẩm Hàng ngon':image?'Đóng góp meme':'Đóng góp văn mẫu';
+  content='<small>Bạn nhận 10 điểm khi bài được duyệt và đăng.</small><label>'+(product?'Tên sản phẩm':'Tiêu đề')+'<input name="title" required maxlength="160"></label>'+
+   (product?'<label>Link Shopee của bạn<input name="product_url" type="url" placeholder="https://s.shopee.vn/…" required maxlength="2048"></label><small>Nút Mua ngay sẽ mở đúng đường dẫn bạn gửi, kể cả link tiếp thị liên kết.</small>':'')+
    (image?'<label>Ảnh JPG, PNG hoặc WebP · tối đa 5 MB<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>':'')+
    '<label>'+(image?'Mô tả (tùy chọn)':'Nội dung')+'<textarea name="body" maxlength="12000" '+(image?'':'required')+'></textarea></label>';
   submit='Gửi duyệt';
@@ -119,7 +120,7 @@ function panel(page=profile?'profile':'login',message=''){
     updateProfile(await member({op:'rename',username:fields.username}));panel('profile','Đã lưu tên mới.');
    }else{
     if(fields.photo?.size>5242880)throw Error('Ảnh vượt quá 5 MB.');
-    values.set('kind',page==='meme'?'0':'1');values.set('op','submit');
+    values.set('kind',page==='product'?'2':page==='meme'?'0':'1');values.set('op','submit');
     updateProfile(await member(values));panel('profile','Đã gửi bài chờ duyệt.');
    }
   }catch(err){status.textContent=err.message}

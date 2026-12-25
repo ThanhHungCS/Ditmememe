@@ -87,10 +87,11 @@ await run(`$('.avatar').click()`);await wait(120);
 await check(`accountBox.open&&accountBox.textContent.includes('@tester')`);
 await run(`$('#member [data-page=rename]').click();$('#member input').value='tester2';$('#member .submit').click()`);await wait(120);
 await check(`accountBox.textContent.includes('@tester2')`);
-for(const kind of ['meme','text']){
+for(const kind of ['meme','text','product']){
  await run(`$('#member [data-page=${kind}]').click();
  $('#member [name=title]').value='Ví dụ';
  $('#member textarea').value='Nội dung';
+ if($('#member [name=product_url]'))$('#member [name=product_url]').value='https://s.shopee.vn/test';
  if($('#member [type=file]')){
   const dt=new DataTransfer();dt.items.add(file(areas[0].items[0]));$('#member [type=file]').files=dt.files;
  }

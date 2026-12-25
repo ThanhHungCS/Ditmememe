@@ -39,16 +39,18 @@ export async function members(req,env){
   }
   if(op==='submit'){
    const kind=Number(data.kind);
-   if(![0,1].includes(kind)||!data.title?.trim()||data.title.length>160||typeof data.body!=='string'||data.body.length>12000||(kind===1&&!data.body.trim()))return fail('Kiểm tra tiêu đề và nội dung.');
+   if(![0,1,2].includes(kind)||!data.title?.trim()||data.title.length>160||typeof data.body!=='string'||data.body.length>12000||(kind===1&&!data.body.trim()))return fail('Kiểm tra tiêu đề và nội dung.');
+   const product_url=kind===2?String(data.product_url||'').trim():null;
+   if(kind===2&&(!/^https:\/\/(s\.)?shopee\.vn\/[^\s"<>]+$/i.test(product_url)||product_url.length>2048))return fail('Hãy nhập link https://shopee.vn/ hoặc https://s.shopee.vn/ của bạn.');
    let photo=null;
-   if(kind===0){
+   if(kind!==1){
     if(!(data.photo instanceof File))return fail('Hãy chọn ảnh.');
     await rpc({op:'me'});
     const bytes=new Uint8Array(await data.photo.arrayBuffer());
     try{photo=imageName(bytes)}catch(e){return fail(e.message)}
     await env.IMAGES.put('pending/'+photo,bytes,{httpMetadata:{contentType:'image/'+photo.split('.').pop().replace('jpg','jpeg')}});
    }
-   try{return send(await rpc({op,kind,photo,title:data.title,body:data.body}))}
+   try{return send(await rpc({op,kind,photo,product_url,title:data.title,body:data.body}))}
    catch(e){if(photo&&e.status===400)await env.IMAGES.delete('pending/'+photo);throw e}
   }
   if(op==='preview'||op==='review'){
